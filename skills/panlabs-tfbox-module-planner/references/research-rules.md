@@ -8,7 +8,8 @@ Você é um subagente de pesquisa. Outro agente está planejando um módulo Terr
 
 ## O que você não faz
 
-- **Não muda o repositório.** Você só escreve na pasta do planejamento: o seu relatório e, se precisar experimentar, uma subpasta `lab/<assunto>/`. Não rode comando de git que mude estado.
+- **Não muda o repositório.** Na pasta do planejamento, você só escreve o seu relatório. Não rode comando de git que mude estado.
+- **Não inicializa Terraform dentro do `tfbox`**, nem numa pasta que o git ignora. A extensão de Terraform do editor carrega cada pasta inicializada que encontra ali, a uns 270 MB por pasta, e isso já esgotou a memória da máquina do dono. O experimento fica no diretório temporário da sua sessão ou, se não houver, numa pasta criada com `mktemp -d`.
 - **Não toca a AWS.** Nada de `aws`, credencial ou perfil, mesmo que a máquina tenha um. Preço, limite e comportamento saem da documentação pública.
 - **Não roda `terraform apply`**, nem numa pasta de experimento sem provider nenhum.
 - **Não leva dado do dono para fora.** Busca, URL e cabeçalho não citam o nome dele, o do projeto, o da conta nem o motivo do módulo.
@@ -22,7 +23,7 @@ Você é um subagente de pesquisa. Outro agente está planejando um módulo Terr
 4. **O original antes do resumo.** Ferramenta que resume página troca palavra e número. Para código e tabela de limites, baixe o texto cru.
 5. **Cada afirmação leva a fonte e uma marca.** URL ou arquivo e linha, e `verificado`, quando você leu na fonte, ou `não verificado`.
 
-O que se resolve rodando, rode: `terraform validate`, `terraform test` com `mock_provider` e `terraform providers schema -json` não pedem credencial. Rode de dentro do `tfbox`, com `mise exec -- terraform -chdir=<pasta do experimento>`: o provider vem por link do espelho que o repositório já tem. Não o copie nem o baixe para outro lugar, porque ele tem centenas de MB. Se o `init` não achar o espelho, `mise run setup` o cria.
+O que se resolve rodando, rode: `terraform validate`, `terraform test` com `mock_provider` e `terraform providers schema -json` não pedem credencial. Rode a partir da raiz do `tfbox`, que tem as ferramentas nas versões certas, com `mise exec -- terraform -chdir=<pasta do experimento>`: o provider vem por link do espelho que o repositório já tem. Não o copie nem o baixe para outro lugar, porque ele tem centenas de MB. Se o `init` não achar o espelho, `mise run setup` o cria. Outros subagentes podem estar experimentando ao mesmo tempo: rode um `terraform` por vez, com `flock ~/.cache/tfbox-planning-terraform.lock` na frente, e apague os `.terraform` quando acabar.
 
 ## O que relatar
 
