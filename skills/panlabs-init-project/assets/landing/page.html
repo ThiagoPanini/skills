@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-mode="{{MODE}}" data-loop="{{LOOP}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,{{FAVICON}}">
+<!--
+  {{WHAT}}, montada pela skill panlabs-init-project.
+  Os dados do projeto estão no bloco abaixo. Depois da linha «FIM DOS DADOS» é o kit.
+-->
+<script type="application/json" id="project">
+{{DATA}}
+</script>
+<!-- FIM DOS DADOS. Daqui para baixo é o kit: não leia nem edite. -->
+<style>
+{{FONTS}}
+{{BRAND}}
+{{CSS}}
+{{SECTIONS_CSS}}
+{{OVERVIEW_CSS}}
+{{ARCHITECTURE_CSS}}
+{{COST_CSS}}
+{{FOOT_CSS}}
+</style>
+</head>
+<body>
+<!--[page]-->
+{{TOP}}
+<!--[/page]-->
+<!--[cover]-->
+<div class="stage" id="stage">
+{{TOP}}
+<!--[/cover]-->
+<div class="scene" id="scene" style="--gain:{{GAIN}}">
+  <div class="bg" aria-hidden="true">
+    <div class="plate"><video poster="{{POSTER}}"></video></div>
+    <div class="dim"></div>
+    <div class="veil"></div>
+  </div>
+  <div class="copy">
+    <p class="eyebrow"><span>Um projeto gerado por</span><code>/panlabs-init-project</code></p>
+    <h1 class="title" data-t="name"></h1>
+    <p class="lede" data-t="summary"></p>
+  </div>
+  <div class="meta" aria-hidden="true">
+    <div class="stamp"><span>Discovery</span><span data-t="date"></span></div>
+  </div>
+  <div class="boot" id="boot" hidden></div>
+</div>
+<!--[page]-->
+<main class="sections" id="sections"></main>
+<footer class="ft-foot"></footer>
+<!--[/page]-->
+<!--[cover]-->
+<div class="slides" id="slides"></div>
+<div class="deckbar">
+  <span class="deck-keys"><kbd>←</kbd><kbd>→</kbd>navegar<kbd class="gap">F</kbd>tela cheia</span>
+  <span class="deck-steps" id="deck-steps" aria-hidden="true"></span>
+  <span class="deck-count"><b id="deck-now">01</b><span id="deck-all"></span></span>
+</div>
+</div>
+<!--[/cover]-->
+<script type="application/json" id="icons">{{ICONS}}</script>
+<script type="application/json" id="diagram">{{DIAGRAM}}</script>
+<script type="text/plain" id="video">{{VIDEO}}</script>
+<script>
+{{JS}}
+</script>
+<script>
+{{OVERVIEW_JS}}
+</script>
+<script>
+{{ARCHITECTURE_JS}}
+</script>
+<script>
+{{COST_JS}}
+</script>
+<script>
+{{FOOT_JS}}
+</script>
+<script>
+{{SECTIONS_JS}}
+</script>
+</body>
+</html>

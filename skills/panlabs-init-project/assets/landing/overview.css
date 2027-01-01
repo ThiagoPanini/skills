@@ -1,0 +1,263 @@
+/* A thin line marks where the hero ends and the first section begins. */
+.sections { border-top: 1px solid rgb(255 255 255 / .12); }
+
+/* The twelve-column gap is measured once, on the section, so every layer lines up on the same columns. */
+@property --g12 { syntax: '<length>'; inherits: true; initial-value: 32px; }
+/* the room inside a block, measured where it is declared, so what is nested in it gets the same number */
+@property --in { syntax: '<length>'; inherits: true; initial-value: 24px; }
+.sec { --g12: clamp(16px, 2.3cqw, 32px); }
+.slide { --g12: 32px; }
+/* a word longer than its line (an address, a path, a long name) breaks instead of running over what is beside it */
+.sec, .slide { overflow-wrap: break-word; }
+
+/* ---------- the title of the section: its number, its name and a line of text under it ---------- */
+.shead { display: grid; justify-items: start; }
+.shead-n { margin: 0 0 16px; font: 500 12px/1 var(--mono); letter-spacing: .08em; color: var(--t-3); }
+.shead-t { margin-left: -.03em; font: 600 clamp(32px, 3.4cqw, 48px)/1.04 var(--sans); letter-spacing: -.036em; color: var(--t-1); }
+.shead-s { margin-top: 14px; max-width: 46ch; font: 400 clamp(16px, 1.3cqw, 18px)/1.45 var(--sans); letter-spacing: -.008em; color: var(--t-2); }
+/* the small title of a layer */
+.kicker { display: flex; align-items: baseline; gap: 12px; font: 500 14px/1 var(--sans); letter-spacing: -.005em; color: var(--t-1); }
+.kicker i { font: 500 11px/1 var(--mono); font-style: normal; letter-spacing: .08em; color: var(--t-3); }
+.kicker b { font-weight: 500; }
+
+.layer .kicker { margin-bottom: clamp(26px, 2.5cqw, 36px); }
+.layer-say { margin-top: clamp(44px, 4.4cqw, 64px); }
+.layer-trio { margin-top: clamp(56px, 5.6cqw, 84px); }
+
+/* ---------- «Resumo»: one sentence, in the AI's words, alone in the middle of the page; under it, on the right, who said it ---------- */
+/* The size of the type and who said it are those of the reference of the quote. The words are centred, so the quote marks
+   go with the first and the last word instead of hanging outside the text. Who said it closes the quote on the right: at the
+   edge of the box, and the script brings it in to where the widest line ends. */
+.say { display: grid; justify-items: center; text-align: center; }
+.say-main { max-width: min(100%, 880px); }
+.say-text { font-size: clamp(20px, calc(20px + (100cqw - 375px) * 12 / 905), 32px); }
+.say-text p { margin: 0; font: 400 1em/calc(1em + 4px) var(--sans); letter-spacing: -.012em; color: var(--t-1); text-wrap: balance; }
+.say-text p::before { content: '\201C'; }
+.say-text p::after { content: '\201D'; }
+.say-who { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: clamp(24px, 2.2cqw, 30px); text-align: left; }
+.pic { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--pic-bg, #F7F8F8); color: var(--pic-ink, #0B0C0E); overflow: hidden; }
+.pic svg { width: calc(100% * (1 - 2 * var(--pic-pad, .23))); height: auto; }
+.pic-mono { background: #1D1F24; color: var(--t-1); box-shadow: inset 0 0 0 1px var(--hair-2); font: 600 16px/1 var(--sans); letter-spacing: -.02em; }
+.say-id { display: grid; }
+.say-name { font: 500 14px/20px var(--sans); color: var(--t-1); }
+.say-role { font: 400 14px/20px var(--sans); color: var(--t-3); }
+/* On a slide, arriving at the sentence is what a change of quote is in the reference: every part starts at once and
+   sharpens from a 4px blur, the first word in .4s and the last part in .8s, so it reads left to right. */
+html:not(.still) .slide .qw, html:not(.still) .slide .say-who > * {
+  --fade: calc(.4s * pow(2, var(--p) / max(1, var(--pc) - 1)));
+  opacity: 0; filter: blur(4px); transition: opacity .2s linear, filter .2s linear;
+}
+html:not(.still) .slide .say-who > * { --p: var(--pw); }
+html:not(.still) .slide .say-id { --p: calc(var(--pw) + 1); }
+html:not(.still) .slide.on .qw, html:not(.still) .slide.on .say-who > * { opacity: 1; filter: blur(0); transition: opacity var(--fade) linear .25s, filter var(--fade) linear .25s; }
+html:not(.still) .slide .say-text p::before, html:not(.still) .slide .say-text p::after { opacity: 0; transition: opacity .2s linear; }
+html:not(.still) .slide.on .say-text p::before { opacity: 1; transition: opacity .4s linear .25s; }
+html:not(.still) .slide.on .say-text p::after { opacity: 1; transition: opacity .76s linear .25s; }
+@media (prefers-reduced-motion: reduce) { .slide .qw, .slide .say-who > *, .slide .say-text p::before, .slide .say-text p::after { opacity: 1 !important; filter: none !important; transition: none !important; } }
+
+/* ---------- what fills «Stack tecnológica»: every technology by layer, with what it does ---------- */
+.tile { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: rgb(255 255 255 / .06); color: var(--t-1); transition: background .3s var(--ease), color .3s var(--ease); }
+.tile svg { width: 21px; height: 21px; }
+.tile em { font: 600 14px/1 var(--sans); font-style: normal; letter-spacing: -.02em; }
+.row { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--hair); transition: opacity .3s ease; }
+.row > .tile { grid-row: 1 / 3; align-self: center; }
+.row-n { align-self: end; font: 500 17px/1.2 var(--sans); letter-spacing: -.015em; color: var(--t-1); }
+.row-r { align-self: start; margin-top: 3px; font: 400 14px/1.36 var(--sans); color: var(--t-3); transition: color .3s ease; }
+.stack { display: grid; grid-template-columns: repeat(var(--g), minmax(0, 1fr)); column-gap: clamp(20px, 3.4cqi, 48px); }
+.stack-g h4 { padding-bottom: 14px; border-bottom: 1px solid var(--hair-2); font: 500 14px/1 var(--sans); letter-spacing: -.005em; color: var(--t-3); }
+.stack-g li:last-child { border-bottom: 0; padding-bottom: 0; }
+.tech:hover .tile { background: var(--paper); color: var(--paper-ink); }
+.tech:hover .row-r { color: var(--t-2); }
+.stack:has(.tech:hover) .tech:not(:hover) { opacity: .42; }
+@container pad (max-width: 640px) { .stack { grid-template-columns: 1fr; row-gap: 36px; } }
+
+/* ---------- what fills «Principais dores»: each pain as a change to code is read, the line that leaves and the line that comes in ---------- */
+.pains { --less: #E5747B; --more: #3FBF7F; }
+.pains-h { display: flex; gap: 22px; margin: 0 0 14px; font: 500 14px/1 var(--sans); letter-spacing: -.005em; color: var(--t-3); }
+.pains-h i, .pain-l i { flex: none; display: inline-block; width: 2ch; font: 500 1em/inherit var(--mono); font-style: normal; }
+.pains-h span:first-child i, .pain-a i { color: var(--less); }
+.pains-h span + span i, .pain-b i { color: var(--more); }
+.pain { padding: 18px 0; border-top: 1px solid var(--hair); transition: opacity .3s ease; }
+.pain:last-child { padding-bottom: 0; }
+.pain h4 { font: 500 18px/1.25 var(--sans); letter-spacing: -.022em; color: var(--t-1); text-wrap: balance; }
+.pain-l { display: grid; gap: 4px; margin-top: 10px; }
+.pain-l p { display: flex; margin: 0; padding: 7px 12px; border-radius: 8px; font: 400 15px/1.45 var(--sans); letter-spacing: -.003em; text-wrap: pretty; }
+.pain-l b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }      /* the signs say it to the eye; this says it to a screen reader */
+.pain-a { background: rgb(229 116 123 / .07); color: var(--t-2); }
+.pain-b { background: rgb(63 191 127 / .08); color: var(--t-1); }
+.pains ul:has(.pain:hover) .pain:not(:hover) { opacity: .4; }
+@container pad (min-width: 600px) {
+  .pains { display: flex; flex-direction: column; height: 100%; }
+  .pains-h { margin: 0; padding: 24px var(--in) 15px; border-bottom: 1px solid var(--hair-2); }
+  .pains ul { flex: 1; min-height: 0; display: grid; grid-auto-rows: 1fr; }                /* min-height: where the height is fixed, a long row takes room from the short ones instead of making them all grow */
+  .pain, .pain:last-child { display: grid; grid-template-columns: minmax(0, .44fr) minmax(0, 1fr); column-gap: clamp(18px, 3.2cqi, 30px); align-items: center; padding: 12px var(--in); }
+  .pain:first-child { border-top: 0; }
+  .pain h4 { font-size: clamp(18px, 2.5cqi, 22px); letter-spacing: -.028em; }
+  .pain-l { margin-top: 0; }
+  .pain-l p { font-size: clamp(14.5px, 1.8cqi, 16px); }
+}
+
+/* ---------- what fills «Desafios»: a mountain range, one peak per challenge, in the order they come and as tall as each is hard ---------- */
+.climb-h { margin-bottom: 18px; font: 500 14px/1.3 var(--sans); letter-spacing: -.005em; color: var(--t-3); }
+.ridge { display: block; width: 100%; height: 128px; overflow: visible; clip-path: inset(-30px -200px 0); }      /* the lines run out at both sides; what is under the ground is cut */
+.ridge path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.ridge-l path { fill: var(--bg); stroke: rgb(247 248 248 / calc(.64 * pow(.74, var(--k)))); stroke-width: 1.1; }
+.ridge-g { stroke: rgb(255 255 255 / .2); }
+.ridge-s path { stroke: #fff; stroke-width: 1.7; opacity: 0; transition: opacity .35s ease; }
+.peak { padding: 18px 0 20px; border-top: 1px solid var(--hair); }
+.peak:first-child { border-top: 0; }
+.peak:last-child { padding-bottom: 0; }
+.peak h4 { font: 500 18px/1.22 var(--sans); letter-spacing: -.024em; color: var(--t-1); text-wrap: balance; }
+.peak-t { margin-top: 6px; font: 400 15px/1.5 var(--sans); letter-spacing: -.003em; color: var(--t-2); text-wrap: pretty; }
+.plan { margin-top: 11px; font: 400 15px/1.5 var(--sans); letter-spacing: -.003em; color: var(--t-1); text-wrap: pretty; }
+.plan b { display: block; margin-bottom: 2px; font: 500 13px/1.3 var(--sans); color: var(--t-3); }
+@container pad (min-width: 600px) {
+  .climb { --pg: clamp(9px, 1.5cqi, 14px); --room: 56px; position: relative; height: 100%; }
+  .climb-h { position: absolute; top: 24px; left: var(--in); margin: 0; line-height: 1; }
+  /* one grid for all: the range takes the height that is left, and names, texts and plans line up from one column to the next */
+  .climb-in { display: grid; grid-template: minmax(208px, 1fr) auto auto auto / repeat(var(--n), minmax(0, 1fr)); height: 100%; padding: 0 calc(var(--in) - var(--pg)) clamp(20px, 3.4cqi, 30px); }
+  .ridge { grid-area: 1 / 1 / 2 / -1; align-self: end; min-height: 0; height: calc(100% - var(--room)); }
+  .peaks { display: contents; }
+  .peak, .peak:last-child { display: grid; grid-area: 1 / calc(var(--i) + 1) / 5; grid-template-rows: subgrid; padding: 0 var(--pg); border-top: 0; transition: opacity .35s ease; }
+  .peak h4 { grid-row: 2; margin-top: 20px; font-size: clamp(16px, 2.1cqi, 18.5px); }
+  .peak-t, .plan { font-size: 14.5px; line-height: 1.46; }
+  .peak-t { grid-row: 3; }
+  .plan { grid-row: 4; margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--hair); }
+  .peaks:has(.peak:hover) .peak:not(:hover) { opacity: .42; }
+}
+.climb-in:has(.peak:nth-child(1):hover) .ridge-s path:nth-child(1), .climb-in:has(.peak:nth-child(2):hover) .ridge-s path:nth-child(2), .climb-in:has(.peak:nth-child(3):hover) .ridge-s path:nth-child(3),
+.climb-in:has(.peak:nth-child(4):hover) .ridge-s path:nth-child(4), .climb-in:has(.peak:nth-child(5):hover) .ridge-s path:nth-child(5), .climb-in:has(.peak:nth-child(6):hover) .ridge-s path:nth-child(6) { opacity: 1; }
+
+/* Both drawings are made once, when their group is chosen: in each pain the line that leaves and then the one that comes in, and
+   the range from the ground up, its back lines first. On the site the first one waits until it is on screen; on a slide, until
+   the slide arrives. */
+@keyframes pain-out { from { opacity: 0; } }
+@keyframes pain-in { from { opacity: 0; transform: translateY(-7px); } }
+@keyframes rise { from { transform: scaleY(.04); } }
+.is-waiting .vp.is-on :is(.pain-l p, .ridge-l) { visibility: hidden; }
+:is(.layer .vit:not(.is-waiting), .slide.on .vit) .vp.is-on .pain-a { animation: pain-out .45s ease calc(.1s + var(--i) * 120ms) backwards; }
+:is(.layer .vit:not(.is-waiting), .slide.on .vit) .vp.is-on .pain-b { animation: pain-in .6s var(--ease) calc(.34s + var(--i) * 120ms) backwards; }
+:is(.layer .vit:not(.is-waiting), .slide.on .vit) .vp.is-on .ridge-l path { transform-origin: 50% 100%; animation: rise .9s cubic-bezier(.22, 1, .36, 1) calc(.08s + var(--k) * 35ms) backwards; }
+
+/* ---------- the three groups: stacked on the left, the chosen one open; its content fills the large block on the right ---------- */
+/* Measured on the reference at 1440px: columns of .45fr and 1fr, 8px between all blocks. On the left a block has 48px inside;
+   with only its name it is a 136px outline, and the chosen one is a filled block of 360px with a 60px icon, the name and up to
+   three lines of text. It opens in .3s while the icon grows in .6s; on the right the old content leaves in .1s and the new one
+   comes in .3s. The whole never changes height. Here everything is .914 of that (its 1400px are 1279px here), except the
+   corners: 16px, where the reference has 40px. */
+.vit { --r: 16px; --in: 24px; --fill: #141518; display: flex; flex-direction: column; gap: 8px; }
+.vit-list, .vit-stage { display: contents; }                                   /* on a phone: one column, and the content opens right under the block that was touched */
+.vt { position: relative; order: calc(var(--i) * 2); display: flex; flex-direction: column; align-items: stretch; padding: var(--in); border: 1px solid rgb(255 255 255 / .2); border-radius: var(--r); color: var(--t-1); text-align: left; -webkit-tap-highlight-color: transparent; }
+.vt.is-on { border-color: var(--fill); background: var(--fill); }
+.vt:not(.is-on):hover { border-color: rgb(255 255 255 / .38); }
+.vt:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.vt-i { flex: none; height: 0; overflow: hidden; }
+.vt.is-on .vt-i { height: 72px; }
+.mark { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: var(--paper); color: var(--paper-ink); transform: scale(0); transition: transform .6s ease; }
+.mark svg { width: 23px; height: 23px; }
+.mark em { font: 600 15px/1 var(--sans); font-style: normal; }
+.vt.is-on .mark { transform: none; }
+.vt-t { font: 500 22px/1.2 var(--sans); letter-spacing: -.03em; }
+.vt-h { display: grid; grid-template-rows: 0fr; visibility: hidden; font: 400 15px/1.45 var(--sans); letter-spacing: -.003em; color: var(--t-2); text-wrap: pretty; }
+.vt-h > span { min-height: 0; overflow: hidden; }
+.vt-h > span::before { content: ''; display: block; height: 12px; }
+.vt.is-on .vt-h { grid-template-rows: 1fr; visibility: visible; }
+/* under the name of a group that is closed, faint: what a click does. It gives its place to the words of the group when it opens */
+.vt-m { display: grid; grid-template-rows: 1fr; font: 400 12.5px/1.3 var(--sans); letter-spacing: -.003em; color: var(--t-5); transition: color .3s ease; }
+.vt-m > span { min-height: 0; overflow: hidden; }
+.vt-m > span::before { content: ''; display: block; height: 7px; }
+.vt.is-on .vt-m { grid-template-rows: 0fr; visibility: hidden; }
+.vt:not(.is-on):hover .vt-m { color: var(--t-2); }
+/* the clock of the open group: a thin line at its foot that fills while its time runs. Only where the choice walks by itself */
+.vt-bar { display: none; position: absolute; left: var(--in); right: var(--in); bottom: calc(var(--in) * .5 - 1px); height: 2px; overflow: hidden; border-radius: 2px; background: rgb(255 255 255 / .1); }
+.vt-bar i { position: absolute; inset: 0; border-radius: 2px; background: rgb(255 255 255 / .62); transform-origin: 0 50%; transform: scaleX(0); }
+@keyframes vt-turn { to { transform: scaleX(1); } }
+.vp { order: calc(var(--i) * 2 + 1); display: none; overflow: hidden; border: 1px solid rgb(255 255 255 / .2); border-radius: var(--r); }
+.vp.is-on { display: block; animation: vp-in .3s ease; }
+@keyframes vp-in { from { opacity: 0; } }
+.vp-pad { container: pad / inline-size; padding: var(--in); }
+@container sec (min-width: 700px) { :is(.vp-pains, .vp-climb) .vp-pad { padding: 0; } }      /* wide enough for their columns: these two go from edge to edge */
+@container sec (min-width: 960px) {
+  .vit { --in: clamp(30px, 3.06cqw, 44px); --icon: clamp(44px, 3.75cqw, 54px); display: grid; grid-template-columns: minmax(0, .45fr) minmax(0, 1fr); min-height: clamp(520px, 41.7cqw, 600px); }
+  .vit-list { display: flex; flex-direction: column; gap: 8px; }
+  .vt { flex: 0 0 auto; transition: flex-grow .3s ease, padding .3s ease, background .3s ease, border-color .3s ease; }
+  .vt:not(.is-on) { padding-block: calc(var(--in) - 10px); }                   /* a closed one gives back the room its hint takes, so the open one keeps the air between its icon and its name */
+  .vt.is-on { flex-grow: 1; }                                                  /* it takes what the closed ones leave, so the column always ends with the large block */
+  .vt-i, .vt.is-on .vt-i { flex: 1 1 0; height: auto; min-height: 0; }
+  .mark { width: var(--icon); height: var(--icon); border-radius: 13px; }
+  .mark svg { width: 48%; height: 48%; }
+  .vt-t { font-size: clamp(22px, 2.02cqw, 29px); }
+  .vt-h { font-size: clamp(15px, 1.12cqw, 16px); transition: grid-template-rows .3s ease, visibility 0s linear .3s; }
+  .vt.is-on .vt-h { transition: grid-template-rows .3s ease, visibility 0s; }
+  .vt-h > span::before { height: 20px; }
+  .vt-m { font-size: clamp(12.5px, .98cqw, 13.5px); transition: grid-template-rows .3s ease, visibility 0s, color .3s ease; }
+  .vt.is-on .vt-m { transition: grid-template-rows .3s ease, visibility 0s linear .3s; }
+  .vt-m > span::before { height: 9px; }
+  /* side by side, the choice may walk by itself: in one column a block that opens alone would push the page under the reader */
+  .vit.is-auto .vt.is-on .vt-bar { display: block; }
+  .vit.is-auto .vt.is-on .vt-bar i { animation: vt-turn var(--turn, 9s) linear forwards; }
+  .vit.is-auto:is(:hover, :has(:focus-visible), .is-away, .is-waiting) .vt.is-on .vt-bar i { animation-play-state: paused; }
+  .vit-stage { display: grid; overflow: hidden; border: 1px solid rgb(255 255 255 / .2); border-radius: var(--r); }       /* an outline on the page's black, like the blocks that are not chosen: only the chosen one is filled */
+  .vp, .vp.is-on { display: block; grid-area: 1 / 1; border: 0; border-radius: 0; animation: none; }
+  .vp { opacity: 0; visibility: hidden; transition: opacity .1s ease, visibility 0s linear .1s; }
+  .vp.is-on { opacity: 1; visibility: visible; transition: opacity .3s ease .1s, visibility 0s linear .1s; }
+  .vp-pad { height: 100%; }
+  /* the technologies: one column per layer, always, with every row as tall as the next, in its layer and in the others */
+  .vp-stack .vp-pad { padding-bottom: calc(var(--in) * .5); }
+  .vp-stack .stack { height: 100%; grid-template-columns: repeat(var(--g), minmax(0, 1fr)); row-gap: 0; }
+  .vp-stack .stack-g { min-height: 0; display: flex; flex-direction: column; }
+  .vp-stack .stack-g ul { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(var(--r), 1fr); }      /* as many rows as the longest layer: a shorter one ends earlier, and its rows are as tall as the others' */
+  .vp-stack .row, .vp-stack .row:last-child { align-content: center; padding: 12px 0; }
+}
+@container pad (max-width: 700px) {                                             /* a narrow window with the two columns still side by side */
+  .vit .vp-stack .row { grid-template-columns: 34px minmax(0, 1fr); column-gap: 12px; }
+  .vit .vp-stack .tile { width: 34px; height: 34px; border-radius: 9px; }
+  .vit .vp-stack .tile svg { width: 17px; height: 17px; }
+  .vit .vp-stack .row-n { font-size: 15px; }
+  .vit .vp-stack .row-r { font-size: 13px; }
+}
+
+/* ---------- the presentation ---------- */
+.slide .kicker { flex: none; font-size: 15px; }
+.s-title { justify-content: center; padding-bottom: 150px; }
+.s-title .shead-n { margin-bottom: 26px; font-size: 16px; }
+.s-title .shead-t { font-size: 104px; }
+.s-title .shead-s { margin-top: 28px; max-width: 34ch; font-size: 29px; line-height: 1.34; }
+.s-say .say { margin: auto 0; padding-bottom: 56px; }
+.s-say .say-main { max-width: 1240px; }
+.s-say .say-text { font-size: 50px; }
+.s-say .say-who { gap: 18px; margin-top: 50px; }
+.s-say .pic { width: 72px; height: 72px; }
+.s-say .pic-mono { font-size: 24px; }
+.s-say .say-name, .s-say .say-role { font-size: 21px; line-height: 30px; }
+.s-trio > .vit { flex: none; margin-top: 28px; }
+.slide .stack-g h4 { padding-bottom: 12px; font-size: 16px; }
+.slide .row { grid-template-columns: 48px minmax(0, 1fr); column-gap: 18px; padding: 10px 0; }
+.slide .tile { width: 48px; height: 48px; border-radius: 13px; }
+.slide .tile svg { width: 23px; height: 23px; }
+.slide .row-n { font-size: 20px; }
+.slide .row-r { font-size: 16px; }
+.slide .vit { --in: 48px; --icon: 60px; min-height: 0; height: 632px; }
+.slide .vt-t { font-size: 32px; }
+.slide .vt-h { font-size: 18px; line-height: 1.42; }
+.slide .vt-m { display: none; }                                                /* on a slide the arrows open the groups */
+.slide .vt:not(.is-on) { padding-block: var(--in); }
+.slide .mark { border-radius: 15px; }
+.slide .pains-h { padding: 25px var(--in) 17px; font-size: 17px; }
+.slide .pain h4 { font-size: 25px; }
+.slide .pain-l p { padding: 9px 14px; font-size: 18px; line-height: 1.4; }
+/* with three pains, and with four, the lines get a little smaller, so each pain keeps the room it had for its words */
+.slide .pains ul:has(> .pain:nth-child(3)) .pain { padding-block: 8px; }
+.slide .pains ul:has(> .pain:nth-child(3)) .pain-l p { padding: 7px 13px; font-size: 17px; line-height: 1.38; }
+.slide .pains ul:has(> .pain:nth-child(4)) .pain h4 { font-size: 23px; }
+.slide .pains ul:has(> .pain:nth-child(4)) .pain-l p { padding: 6px 12px; font-size: 16px; line-height: 1.35; }
+.slide .climb { --room: 62px; }
+.slide .climb-h { top: 26px; font-size: 17px; }
+.slide .peak h4 { font-size: 21px; }
+.slide :is(.peak-t, .peak .plan) { font-size: 17px; line-height: 1.42; }
+.slide .plan b { font-size: 15px; }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.layer-trio, .s-trio) * { transition: none !important; animation: none !important; }
+}
+html.still :is(.layer-trio, .s-trio) * { transition: none !important; animation: none !important; }

@@ -1,0 +1,36 @@
+<!-- setup: single -->
+# Protocolo de entrega
+
+Como uma spec vai da branch dela até a branch principal deste repositório.
+
+É a primeira versão, gravada pelo setup do projeto. A retro de cada spec a corrige e completa.
+
+## 1. A spec e os tickets
+
+- Uma spec é uma fatia de ponta a ponta.
+- O último ticket de toda spec é a conferência no ar. Ele só se cumpre depois do merge, no passo 5: a entrega publicada e conferida no endereço de verdade.
+
+## 2. Uma branch por spec
+
+A spec #<n> é implementada em `spec-<n>`, criada da branch principal atualizada. Se a seção «O que o lugar fixa», do `docs/brief.md`, pedir outro nome, vale o de lá.
+
+## 3. Um worktree por ticket
+
+Cada ticket é feito num worktree criado com `git`, numa branch local que parte da ponta da branch da spec:
+
+```bash
+git worktree add .worktrees/<ticket> -b <ticket> spec-<n>
+```
+
+- **Não use o recurso de worktree do agente:** ele pode nascer de outra branch.
+- **Quem implementa recebe** o ticket, o caminho absoluto do worktree e a ordem de ler ali o `AGENTS.md` e o `CODING_STANDARDS.md` antes de codar.
+- **Integre na ordem dos tickets**, com o gate verde, por rebase e fast-forward: `git rebase spec-<n>` no worktree do ticket e `git merge --ff-only <ticket>` na branch da spec.
+
+## 4. Revisão
+
+Com o último ticket integrado, revise o diff inteiro da spec contra ela e contra o `CODING_STANDARDS.md`, com um revisor que não escreveu o código.
+
+## 5. PR e fechamento
+
+- Um PR por spec, da branch dela para a principal, com um `Closes #<n>` para cada ticket e para a spec.
+- A spec só está entregue com o PR integrado e a entrega conferida no ar.

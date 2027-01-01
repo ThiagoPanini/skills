@@ -1,0 +1,72 @@
+/* The foot of the report: the footer of the site and the closing slide of the presentation. */
+.ft-foot { position: relative; z-index: 1; padding: clamp(64px, 6.2vw, 88px) var(--s-edge) 0; border-top: 1px solid var(--hair); background: var(--bg); container: foot / inline-size; overflow-wrap: break-word; }
+.ft-wrap { max-width: var(--s-max); margin: 0 auto; }
+
+.ft-top { display: grid; grid-template-columns: minmax(250px, 2.2fr) repeat(2, minmax(max-content, 1fr)) minmax(min-content, 1fr); column-gap: clamp(24px, 3.2cqw, 48px); align-items: start; }
+.ft-id { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; align-content: start; min-width: 0; padding-right: clamp(0px, 3cqw, 40px); }
+.ft-id .ft-brand { height: 20px; }
+.ft-line { max-width: 32ch; margin-top: 18px; font: 400 14px/1.7 var(--sans); letter-spacing: -.003em; color: var(--t-2); text-wrap: balance; overflow-wrap: anywhere; }   /* a long name in one piece breaks */
+.ft-line b { font-weight: 500; color: var(--t-1); }
+.ft-line code { padding: 2px 5px; border-radius: 6px; background: rgb(255 255 255 / .07); font: 500 .88em/1 var(--mono); letter-spacing: -.02em; white-space: nowrap; color: var(--t-1); }
+.ft-stamp { display: flex; gap: 10px; margin-top: 22px; font: 500 10.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--t-3); }
+.ft-stamp i { font-style: normal; color: var(--t-4); }
+
+/* a column: its small title stands on the line of the brand, and each row has the same height, link or not */
+.ft-h { display: flex; align-items: center; height: 20px; margin-bottom: 12px; font: 500 10.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--t-3); }
+.ft-col li { display: flex; align-items: center; min-height: 32px; min-width: 0; padding: 5px 0; font: 400 14px/1.35 var(--sans); letter-spacing: -.004em; color: var(--t-2); }
+.ft-a { display: inline-flex; align-items: center; gap: 9px; border-radius: 4px; color: var(--t-2); transition: color .25s ease; }
+.ft-a:hover, .ft-a:focus-visible { color: var(--t-1); }
+.ft-a:focus-visible, .ft-up:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.ft-a > svg.lg { flex: none; width: 15px; height: 15px; }
+.ft-out { flex: none; width: 9px; height: 9px; margin-left: -2px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .5; transition: transform .35s var(--ease), opacity .25s ease; }
+.ft-a:hover .ft-out, .ft-a:focus-visible .ft-out { opacity: 1; transform: translate(2px, -2px); }
+.ft-sec { align-items: baseline; gap: 10px; }
+.ft-sec i { font: 500 10px/1 var(--mono); font-style: normal; letter-spacing: .08em; color: var(--t-3); }
+.ft-who { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+.ft-who svg { flex: none; width: 15px; height: 15px; }
+.ft-model { color: var(--t-3); }
+.ft-cmd { font: 500 12px/1.35 var(--mono); letter-spacing: -.02em; white-space: nowrap; color: var(--t-3); }
+
+/* the bar: what is legal, quiet, and the way back up */
+.ft-bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: clamp(48px, 5.6cqw, 76px); padding: 18px 0 26px; border-top: 1px solid var(--hair); }
+.ft-legal { font: 400 12.5px/1.6 var(--sans); color: var(--t-3); text-wrap: pretty; }
+.ft-up { flex: none; display: inline-flex; align-items: center; gap: 9px; height: 32px; padding: 0 13px 0 15px; border: 1px solid rgb(255 255 255 / .12); border-radius: 99px; font: 500 12.5px/1 var(--sans); letter-spacing: -.003em; color: var(--t-2); transition: color .25s ease, border-color .25s ease, background .25s ease; }
+.ft-up:hover, .ft-up:focus-visible { border-color: rgb(255 255 255 / .32); background: rgb(255 255 255 / .06); color: var(--t-1); }
+.ft-up svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s var(--ease); }
+.ft-up:hover svg { transform: translateY(-2px); }
+
+/* narrower: the brand alone on its row, the three columns under it */
+@container foot (max-width: 819.98px) {
+  .ft-top { grid-template-columns: repeat(2, minmax(max-content, 1fr)) minmax(min-content, 1fr); row-gap: 44px; }
+  .ft-id { grid-column: 1 / -1; padding: 0; }
+  .ft-line { max-width: 44ch; }
+}
+/* a phone: two columns, the second as wide as its longest link; the third goes under; the bar stacks */
+@container foot (max-width: 539.98px) {
+  .ft-top { grid-template-columns: minmax(0, 1fr) max-content; column-gap: 20px; row-gap: 36px; }
+  .ft-col-made { grid-column: 1 / -1; }
+  .ft-col li { min-height: 36px; }
+  .ft-col-made li { min-height: 28px; }
+  .ft-bar { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .ft-legal span { display: block; }
+}
+/* the narrowest phones: one column */
+@container foot (max-width: 319.98px) {
+  .ft-top { grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
+}
+
+/* ---------- the closing slide: the project's name once more, with the facts of the footer under it. A long name or a long
+   address of a repository goes on to a second line ---------- */
+.slide.s-end { justify-content: center; align-items: center; padding-bottom: 108px; text-align: center; }
+.ft-end { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; width: 100%; }
+.ft-end-k { display: flex; align-items: center; gap: 14px; font: 400 19px/1 var(--sans); letter-spacing: -.008em; color: var(--t-2); }
+.ft-end-k code { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 99px; background: rgb(255 255 255 / .1); font: 500 17px/1 var(--mono); letter-spacing: -.02em; color: var(--t-1); }
+.ft-end-name { max-width: 100%; margin-top: 36px; font-family: var(--sans); font-weight: 600; font-size: 64px; line-height: 1.1; letter-spacing: -.036em; color: var(--t-1); text-wrap: balance; overflow-wrap: anywhere; }
+.ft-end-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 32px 96px; max-width: 100%; margin: 56px 0 0; padding-top: 32px; border-top: 1px solid var(--hair-2); text-align: left; }
+.ft-end-facts > div { min-width: 0; max-width: 640px; }                                 /* a long address wraps in its own place */
+.ft-end-facts dt { font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--t-3); }
+.ft-end-facts dd { margin-top: 14px; font: 400 19px/1.4 var(--sans); letter-spacing: -.008em; color: var(--t-1); overflow-wrap: anywhere; }
+.ft-end-facts dd > span { display: block; color: var(--t-3); }
+.ft-end-facts .ft-a { align-items: flex-start; gap: 11px; color: var(--t-1); }            /* the icons stay on the first line */
+.ft-end-facts .ft-a > svg.lg { width: 18px; height: 18px; margin-top: 4px; }
+.ft-end-facts .ft-out { width: 11px; height: 11px; margin-top: 8px; }

@@ -1,0 +1,23 @@
+AWS Architecture Icons
+
+The file icons.json in this directory holds the service icons and four of the group icons of the
+AWS Architecture Icons, as published by Amazon Web Services:
+
+  Source:   https://aws.amazon.com/architecture/icons/   («Icon package»)
+  Release:  07/31/2026 (Icon-package_07312026)
+  Kept:     the 48 px drawing of each service icon, and the 32 px drawing of the group icons
+            AWS Cloud (the one drawn for a dark page), AWS Account, Region and VPC
+
+Of each icon only the drawing is kept: the colour of its square and the shape over it, exactly as
+the package draws them. Nothing is redrawn, recoloured or turned. A page shows the icon whole, in
+a tile whose corners are rounded like the other tiles of the kit. The short names («S3» for
+«Amazon Simple Storage Service») are the ones people use, and were written by hand.
+
+Use. On the page above AWS says: «We allow customers and partners to use these toolkits and assets
+to create architecture diagrams.» That is what this skill uses them for: the architecture diagrams
+of a project's report. The package names no open licence. The icons and the names of the services
+are trademarks of Amazon.com, Inc. or its affiliates, and this skill is not endorsed by AWS.
+Whoever publishes this skill, or a page built with it, answers for that use.
+
+To refresh: download the current package, unpack it into an empty directory and run the generator
+that is kept with the tests of this skill (icons/build-aws.cjs), giving it that directory.
