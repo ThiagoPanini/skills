@@ -1,0 +1,782 @@
+{
+  "name": "Portfólio",
+  "summary": "O site pessoal de Thiago Panini: mostra quem ele é pelo lado técnico, o que está construindo agora e o que já fez.",
+  "updated": "2026-12-29",
+  "request": "Quero refazer meu site pessoal, o thiagopanini.dev: mostrar quem eu sou pelo lado técnico, o que estou construindo agora e o que já fiz. Tudo na AWS, criado por Terraform, gastando quase nada.",
+  "repository": "https://github.com/ThiagoPanini/portfolio",
+  "hero": {
+    "video": "basedash"
+  },
+  "overview": {
+    "ai": {
+      "agent": "claude-code",
+      "model": "Claude Fable 5.2",
+      "says": "O Portfólio é um site pessoal que se comporta como produto: mostra o que o Thiago constrói agora e roda inteiro na AWS gastando quase nada."
+    },
+    "leads": {
+      "pains": "O site atual parou no tempo, ficou incompleto e não mostra na prática o que promete.",
+      "stack": "Um site estático, uma API pequena em Python e tudo criado por código na AWS.",
+      "challenges": "O que nunca rodou de verdade, o que pode custar caro e o que precisa sair na ordem certa."
+    },
+    "pains": [
+      {
+        "name": "O site parou no tempo",
+        "text": "Só um robô mexe nele desde abril. Trajetória e textos nunca entraram.",
+        "relief": "Apresentação, projetos, textos e trajetória entram numa entrega só."
+      },
+      {
+        "name": "O trabalho está espalhado",
+        "text": "O código está no GitHub, e os textos, em outras plataformas.",
+        "relief": "Um endereço só mostra o que está em construção e o que já foi feito."
+      },
+      {
+        "name": "Um robô publica todo dia",
+        "text": "Ele refaz o deploy só para atualizar os números do GitHub.",
+        "relief": "Os números vêm de uma API e mudam sem deploy."
+      },
+      {
+        "name": "Fala de AWS, mas não usa",
+        "text": "O site cita AWS e Terraform, mas roda na Vercel.",
+        "relief": "Tudo roda na AWS, criado por código que qualquer um pode ler."
+      }
+    ],
+    "stack": [
+      {
+        "group": "Site",
+        "items": [
+          {
+            "name": "Next.js",
+            "icon": "nextdotjs",
+            "role": "Gera o site como arquivos, sem servidor."
+          },
+          {
+            "name": "S3",
+            "icon": "amazons3",
+            "role": "Guarda as páginas geradas."
+          },
+          {
+            "name": "CloudFront",
+            "icon": "amazonwebservices",
+            "role": "Entrega o site e guarda em cache as respostas da API."
+          },
+          {
+            "name": "Route 53",
+            "icon": "amazonroute53",
+            "role": "Resolve o endereço thiagopanini.dev."
+          }
+        ]
+      },
+      {
+        "group": "Backend",
+        "items": [
+          {
+            "name": "Python",
+            "icon": "python",
+            "role": "A linguagem da API e do coletor."
+          },
+          {
+            "name": "Lambda",
+            "icon": "awslambda",
+            "role": "Roda a função da API e a função coletora."
+          },
+          {
+            "name": "API Gateway",
+            "icon": "amazonapigateway",
+            "role": "Recebe as chamadas, com limite de requisições."
+          },
+          {
+            "name": "DynamoDB",
+            "icon": "amazondynamodb",
+            "role": "Guarda a atividade lida do GitHub."
+          }
+        ]
+      },
+      {
+        "group": "Infra e entrega",
+        "items": [
+          {
+            "name": "Terraform",
+            "icon": "terraform",
+            "role": "Cria tudo o que o site usa na AWS."
+          },
+          {
+            "name": "tfbox",
+            "role": "Os módulos de Terraform do dono, com versão."
+          },
+          {
+            "name": "GitHub Actions",
+            "icon": "githubactions",
+            "role": "Os três pipelines: testa no PR, publica no merge."
+          },
+          {
+            "name": "Parameter Store",
+            "icon": "amazonwebservices",
+            "role": "Guarda o token do GitHub e os nomes dos recursos."
+          }
+        ]
+      }
+    ],
+    "challenges": [
+      {
+        "name": "Muita coisa pela primeira vez",
+        "level": 2,
+        "text": "O certificado e o domínio próprio nunca rodaram numa conta real.",
+        "plan": "A primeira entrega liga todas as peças com pouco código."
+      },
+      {
+        "name": "A virada do domínio",
+        "level": 3,
+        "text": "A troca do DNS é manual e tira o site atual do ar antes de o novo entrar.",
+        "plan": "É um passo só, e nada do DNS antigo precisa ficar."
+      },
+      {
+        "name": "Três repositórios, uma ordem",
+        "level": 1,
+        "text": "API, infra e site são publicados separados, e um depende do outro.",
+        "plan": "A API vira um pacote com versão, que a infra publica."
+      },
+      {
+        "name": "Custar quase nada",
+        "level": 2,
+        "text": "O site é aberto à internet e, na AWS, um abuso vira conta.",
+        "plan": "Limite de requisições, cache e aviso de gasto, até a trava chegar."
+      }
+    ]
+  },
+  "architecture": {
+    "components": {
+      "logical": {
+        "lanes": [
+          {
+            "title": "Quem acessa",
+            "blocks": [
+              {
+                "id": "visitor",
+                "name": "Visitante",
+                "icon": "person",
+                "role": "quem abre o site",
+                "external": true,
+                "text": "Abre o site no navegador: descobre o endereço e pede a página. Fica fora do projeto."
+              }
+            ]
+          },
+          {
+            "frame": "group",
+            "title": "O projeto",
+            "lanes": [
+              {
+                "title": "Entrega",
+                "blocks": [
+                  {
+                    "id": "address",
+                    "name": "Endereço do site",
+                    "icon": "domain",
+                    "role": "diz onde o site está",
+                    "text": "Responde onde está thiagopanini.dev, para o navegador saber a quem pedir a página."
+                  },
+                  {
+                    "id": "edge",
+                    "name": "Entrega e cache",
+                    "icon": "edge",
+                    "role": "atende todo pedido",
+                    "text": "Recebe todo pedido do site. Guarda em cache as páginas e as respostas da API, e responde do cache quando pode."
+                  }
+                ]
+              },
+              {
+                "title": "Site e API",
+                "blocks": [
+                  {
+                    "id": "pages",
+                    "name": "Páginas do site",
+                    "icon": "page",
+                    "role": "arquivos prontos",
+                    "text": "As páginas do site, geradas antes como arquivos. Nenhum servidor monta página na hora do acesso."
+                  },
+                  {
+                    "id": "activityApi",
+                    "name": "API de atividade",
+                    "icon": "gateway",
+                    "role": "entrega a atividade",
+                    "text": "Entrega a atividade do GitHub que a página mostra. Tem limite de requisições."
+                  }
+                ]
+              },
+              {
+                "title": "Dados e coleta",
+                "blocks": [
+                  {
+                    "id": "store",
+                    "name": "Dados de atividade",
+                    "icon": "database",
+                    "role": "o que foi coletado",
+                    "text": "Guarda a atividade coletada: a coleta grava e a API lê. Só dados públicos chegam aqui."
+                  },
+                  {
+                    "id": "collector",
+                    "name": "Coleta agendada",
+                    "icon": "clock",
+                    "role": "roda por horário",
+                    "text": "Roda de forma agendada: consulta o GitHub e grava a atividade. Se falhar, avisa o dono."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Fora do projeto",
+            "blocks": [
+              {
+                "id": "github",
+                "name": "GitHub",
+                "icon": "external",
+                "role": "fonte da atividade",
+                "external": true,
+                "text": "Fornece os dados públicos de atividade que a coleta consulta. Fica fora do projeto."
+              },
+              {
+                "id": "owner",
+                "name": "Dono",
+                "icon": "person",
+                "role": "recebe os avisos",
+                "external": true,
+                "text": "Recebe um e-mail quando a coleta falha ou quando o gasto passa do aviso."
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "from": "visitor",
+            "to": "address",
+            "label": "descobre o endereço"
+          },
+          {
+            "from": "visitor",
+            "to": "edge",
+            "label": "pede a página"
+          },
+          {
+            "from": "edge",
+            "to": "pages",
+            "label": "busca a página"
+          },
+          {
+            "from": "edge",
+            "to": "activityApi",
+            "label": "pede a atividade"
+          },
+          {
+            "from": "activityApi",
+            "to": "store",
+            "label": "lê"
+          },
+          {
+            "from": "collector",
+            "to": "github",
+            "label": "consulta"
+          },
+          {
+            "from": "collector",
+            "to": "store",
+            "label": "grava"
+          },
+          {
+            "from": "collector",
+            "to": "owner",
+            "label": "avisa se falhar"
+          }
+        ]
+      },
+      "technical": {
+        "provider": "aws",
+        "lanes": [
+          {
+            "title": "Entrada",
+            "blocks": [
+              {
+                "id": "visitor",
+                "name": "Visitante",
+                "icon": "person",
+                "role": "navegador",
+                "external": true,
+                "text": "Abre o site no navegador: resolve o endereço no DNS e pede a página à CDN. Fica fora do projeto."
+              }
+            ]
+          },
+          {
+            "frame": "cloud",
+            "title": "AWS Cloud",
+            "lanes": [
+              {
+                "title": "Borda",
+                "blocks": [
+                  {
+                    "id": "dns",
+                    "service": "route53",
+                    "name": "zona thiagopanini.dev",
+                    "text": "A zona do domínio thiagopanini.dev, que resolve o endereço do site."
+                  },
+                  {
+                    "id": "cdn",
+                    "service": "cloudfront",
+                    "name": "distribuição do site",
+                    "text": "Guarda em cache as páginas e as respostas da API, e encaminha /api/* às rotas."
+                  },
+                  {
+                    "id": "cert",
+                    "service": "acm",
+                    "name": "certificado, em us-east-1",
+                    "text": "O certificado do domínio, que a distribuição usa. Fica em us-east-1."
+                  }
+                ]
+              },
+              {
+                "frame": "region",
+                "title": "Região sa-east-1",
+                "lanes": [
+                  {
+                    "title": "Site",
+                    "blocks": [
+                      {
+                        "id": "files",
+                        "service": "s3",
+                        "name": "bucket privado das páginas",
+                        "text": "Guarda as páginas geradas pelo Next.js. O bucket é privado."
+                      }
+                    ]
+                  },
+                  {
+                    "title": "API",
+                    "blocks": [
+                      {
+                        "id": "routes",
+                        "service": "apigateway",
+                        "name": "HTTP API em /api/*",
+                        "text": "Recebe as chamadas de /api/*, com limite de requisições por rota."
+                      },
+                      {
+                        "id": "apiFunction",
+                        "service": "lambda",
+                        "name": "função da API, em Python",
+                        "text": "Lê a tabela de atividade quando as rotas chamam."
+                      }
+                    ]
+                  },
+                  {
+                    "title": "Coleta e dados",
+                    "blocks": [
+                      {
+                        "id": "table",
+                        "service": "dynamodb",
+                        "name": "tabela de atividade",
+                        "text": "Guarda a atividade: a função coletora grava e a função da API lê. É cobrada por uso."
+                      },
+                      {
+                        "id": "collector",
+                        "service": "lambda",
+                        "name": "função coletora, agendada",
+                        "text": "Roda de forma agendada: consulta a API do GitHub e grava na tabela."
+                      },
+                      {
+                        "id": "token",
+                        "service": "parameter-store",
+                        "name": "token do GitHub, cifrado",
+                        "text": "A função coletora lê este parâmetro. O valor é gravado à mão pelo dono."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "title": "Operação",
+                "blocks": [
+                  {
+                    "id": "alerts",
+                    "icon": "alert",
+                    "name": "Avisos",
+                    "role": "e-mail de alerta",
+                    "text": "Envia e-mail quando o coletor falha ou quando o orçamento passa do aviso."
+                  },
+                  {
+                    "id": "budget",
+                    "service": "budgets",
+                    "name": "orçamento da conta",
+                    "text": "Avisa quando o gasto do mês passa do aviso. Só avisa: não trava o gasto."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Fora da AWS",
+            "blocks": [
+              {
+                "id": "github",
+                "name": "API do GitHub",
+                "icon": "external",
+                "role": "dados públicos",
+                "external": true,
+                "text": "Fornece os dados públicos de atividade que a função coletora consulta. Fica fora do projeto."
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "from": "visitor",
+            "to": "dns",
+            "label": "resolve"
+          },
+          {
+            "from": "visitor",
+            "to": "cdn",
+            "label": "pede a página"
+          },
+          {
+            "from": "cdn",
+            "to": "cert",
+            "label": "usa"
+          },
+          {
+            "from": "cdn",
+            "to": "files",
+            "label": "lê"
+          },
+          {
+            "from": "cdn",
+            "to": "routes",
+            "label": "/api/*"
+          },
+          {
+            "from": "routes",
+            "to": "apiFunction",
+            "label": "chama"
+          },
+          {
+            "from": "apiFunction",
+            "to": "table",
+            "label": "lê"
+          },
+          {
+            "from": "collector",
+            "to": "token",
+            "label": "lê"
+          },
+          {
+            "from": "collector",
+            "to": "github",
+            "label": "consulta"
+          },
+          {
+            "from": "collector",
+            "to": "table",
+            "label": "grava"
+          },
+          {
+            "from": "collector",
+            "to": "alerts",
+            "label": "avisa a falha"
+          },
+          {
+            "from": "budget",
+            "to": "alerts",
+            "label": "gasto vira aviso"
+          }
+        ]
+      }
+    },
+    "delivery": {
+      "target": {
+        "name": "Conta da AWS",
+        "text": "uma conta só, em produção"
+      },
+      "repositories": [
+        {
+          "id": "portfolio",
+          "name": "portfolio",
+          "kind": "principal",
+          "stack": "documentos",
+          "visibility": "public",
+          "text": "Reúne specs, tickets e documentos. Guarda um ponteiro para um commit de cada filho."
+        },
+        {
+          "id": "api",
+          "name": "portfolio-api",
+          "kind": "app",
+          "stack": "Python",
+          "icon": "python",
+          "visibility": "public",
+          "text": "O backend: coleta a atividade do GitHub e a entrega por uma API.",
+          "settings": [
+            {
+              "name": "No PR",
+              "text": "roda os testes"
+            },
+            {
+              "name": "No merge",
+              "text": "gera um pacote com versão, numa release do GitHub"
+            },
+            {
+              "name": "Na AWS",
+              "text": "não toca"
+            }
+          ],
+          "content": [
+            "apiFunction",
+            "collector"
+          ]
+        },
+        {
+          "id": "infra",
+          "name": "portfolio-infra",
+          "kind": "infra",
+          "stack": "Terraform",
+          "icon": "terraform",
+          "visibility": "public",
+          "text": "Todo o Terraform do projeto: cria na AWS o que o site usa e publica o pacote do backend.",
+          "settings": [
+            {
+              "name": "No PR",
+              "text": "faz o plan"
+            },
+            {
+              "name": "No merge",
+              "text": "faz o apply"
+            },
+            {
+              "name": "Na AWS",
+              "text": "entra com papéis de deploy, pelo OIDC do GitHub"
+            },
+            {
+              "name": "Módulos",
+              "text": "vêm do tfbox, por tag"
+            }
+          ],
+          "creates": [
+            "dns",
+            "cdn",
+            "cert",
+            "files",
+            "routes",
+            "apiFunction",
+            "table",
+            "collector",
+            "token",
+            "alerts",
+            "budget"
+          ]
+        },
+        {
+          "id": "web",
+          "name": "portfolio-web",
+          "kind": "app",
+          "stack": "Next.js",
+          "icon": "nextdotjs",
+          "visibility": "public",
+          "text": "O site, gerado pelo Next.js como arquivos estáticos.",
+          "settings": [
+            {
+              "name": "No PR",
+              "text": "roda build e testes"
+            },
+            {
+              "name": "No merge",
+              "text": "publica os arquivos do site no bucket"
+            },
+            {
+              "name": "Nomes",
+              "text": "lê nos parâmetros o que o portfolio-infra gravou"
+            }
+          ],
+          "content": [
+            "files"
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "portfolio",
+          "to": "api",
+          "label": "ponteiro"
+        },
+        {
+          "from": "portfolio",
+          "to": "infra",
+          "label": "ponteiro"
+        },
+        {
+          "from": "portfolio",
+          "to": "web",
+          "label": "ponteiro"
+        },
+        {
+          "from": "api",
+          "to": "infra",
+          "label": "pacote com versão"
+        },
+        {
+          "from": "infra",
+          "to": "web",
+          "label": "nomes dos recursos"
+        },
+        {
+          "from": "infra",
+          "to": "target",
+          "label": "cria e publica"
+        },
+        {
+          "from": "web",
+          "to": "target",
+          "label": "publica o site"
+        }
+      ]
+    }
+  },
+  "cost": {
+    "unit": "US$",
+    "source": "Preços públicos da AWS em sa-east-1, sem impostos. Conta feita, ainda não medida.",
+    "limit": {
+      "value": 5,
+      "alert": 3,
+      "note": "É um alarme, não uma trava: o aviso chega de 8 a 12 horas depois do gasto."
+    },
+    "items": [
+      {
+        "block": "dns",
+        "what": "1 zona hospedada",
+        "how": "US$ 0,50 por zona, por mês"
+      },
+      {
+        "block": "cdn",
+        "what": "250 mil requisições e 6 GB de saída",
+        "free": "1 TB de saída e 10 milhões de requisições por mês, sem prazo"
+      },
+      {
+        "block": "cert",
+        "what": "1 certificado público",
+        "how": "Certificado público não é cobrado"
+      },
+      {
+        "block": "files",
+        "what": "páginas guardadas e leituras da CDN",
+        "how": "US$ 0,56 por milhão de leituras, US$ 7 por milhão de gravações e US$ 0,04 por GB guardado"
+      },
+      {
+        "block": "routes",
+        "what": "10 mil chamadas",
+        "how": "US$ 1,59 por milhão de chamadas"
+      },
+      {
+        "block": "apiFunction",
+        "what": "10 mil execuções",
+        "free": "1 milhão de execuções por mês, sem prazo",
+        "how": "US$ 0,20 por milhão de execuções acima do free tier"
+      },
+      {
+        "block": "table",
+        "what": "10 mil leituras e 720 gravações",
+        "how": "US$ 0,19 por milhão de leituras e US$ 0,94 por milhão de gravações"
+      },
+      {
+        "block": "collector",
+        "what": "720 execuções, uma por hora",
+        "free": "1 milhão de execuções por mês, sem prazo"
+      },
+      {
+        "block": "token",
+        "what": "1 parâmetro padrão",
+        "how": "Parâmetro padrão não é cobrado"
+      },
+      {
+        "block": "alerts",
+        "what": "avisos por e-mail",
+        "free": "Mil e-mails por mês, sem prazo"
+      },
+      {
+        "block": "budget",
+        "what": "1 orçamento",
+        "how": "Orçamento que só avisa não é cobrado"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "expected",
+        "name": "Uso esperado",
+        "text": "10 mil visitas por mês",
+        "note": "A zona de DNS é quase toda a conta. O resto são centavos ou cabe no free tier.",
+        "values": {
+          "dns": 0.5,
+          "files": 0.08,
+          "routes": 0.02,
+          "table": 0.003
+        }
+      },
+      {
+        "id": "held",
+        "name": "Abuso com limite",
+        "text": "1 requisição por segundo, o mês inteiro",
+        "note": "Com o limite de 1 requisição por segundo, um mês inteiro de abuso passa um pouco do teto.",
+        "values": {
+          "dns": 0.5,
+          "files": 0.08,
+          "routes": 4.14,
+          "apiFunction": 0.32,
+          "table": 0.49
+        }
+      },
+      {
+        "id": "loose",
+        "without": [
+          "rate"
+        ],
+        "name": "Abuso sem limite",
+        "text": "5 requisições por segundo, o mês inteiro",
+        "note": "Sem o limite, o mesmo abuso passaria de quatro vezes o teto.",
+        "values": {
+          "dns": 0.5,
+          "files": 0.08,
+          "routes": 20.62,
+          "apiFunction": 2.39,
+          "table": 2.43
+        }
+      }
+    ],
+    "guards": [
+      {
+        "id": "rate",
+        "name": "Limite de requisições",
+        "text": "As rotas da API aceitam 1 requisição por segundo.",
+        "holds": [
+          "routes",
+          "apiFunction",
+          "table"
+        ]
+      },
+      {
+        "id": "cache",
+        "name": "Cache na CDN",
+        "text": "A resposta da API fica guardada na borda e poupa chamadas.",
+        "holds": [
+          "routes",
+          "apiFunction"
+        ]
+      },
+      {
+        "id": "alarm",
+        "name": "Aviso de orçamento",
+        "text": "Avisa em US$ 3, de 8 a 12 horas depois do gasto. Não trava.",
+        "holds": []
+      },
+      {
+        "id": "plan",
+        "name": "Plano gratuito do CloudFront",
+        "text": "Entra na entrega 3. Até lá, nada segura uma enxurrada na CDN.",
+        "holds": [
+          "cdn"
+        ],
+        "planned": true
+      }
+    ]
+  }
+}

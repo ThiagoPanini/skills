@@ -1,0 +1,590 @@
+{
+  "name": "Agenda Pilates",
+  "summary": "O agendamento de aulas de um estúdio de pilates: a aluna marca pelo celular, recebe confirmação e lembrete por e-mail, e a dona vê a semana numa tela.",
+  "updated": "2026-12-31",
+  "request": "Quero que a aluna do meu estúdio de pilates marque a aula pelo celular, receba a confirmação e um lembrete por e-mail, e que eu veja a semana numa tela. No meu VPS com Coolify, por até R$ 150 por mês.",
+  "overview": {
+    "ai": {
+      "agent": "claude-code",
+      "model": "Claude Sonnet 5.6",
+      "says": "A Agenda Pilates tira o caderno do meio: cada aluna marca o próprio horário, a aula cheia não aceita mais ninguém e a dona para de responder mensagem de agendamento à noite."
+    },
+    "leads": {
+      "pains": "Hoje a marcação é conversa no WhatsApp e anotação em caderno, e o erro cai na dona.",
+      "stack": "Um site em TypeScript e um banco no VPS que já existe, com o e-mail num serviço de fora.",
+      "challenges": "A virada do caderno, a cota de envio, o servidor único e a disputa pela última vaga."
+    },
+    "pains": [
+      {
+        "name": "Horário marcado em dobro",
+        "text": "Já teve horário dobrado, anotado à mão no caderno.",
+        "relief": "Cada horário tem vagas contadas: quando enche, ninguém mais consegue marcar."
+      },
+      {
+        "name": "Aluna esquece a aula",
+        "text": "Nada lembra a aluna da aula marcada, e ela falta.",
+        "relief": "Um e-mail chega na véspera com o dia e a hora da aula."
+      },
+      {
+        "name": "Resposta às dez da noite",
+        "text": "A marcação é pelo WhatsApp, e a dona responde a qualquer hora.",
+        "relief": "A aluna marca e cancela sozinha pelo celular, sem falar com ninguém."
+      }
+    ],
+    "stack": [
+      {
+        "group": "Site",
+        "items": [
+          {
+            "name": "TypeScript",
+            "icon": "typescript",
+            "role": "A linguagem das telas, da API e do lembrete."
+          },
+          {
+            "name": "Next.js",
+            "icon": "nextdotjs",
+            "role": "As telas da aluna e da dona, e a API."
+          },
+          {
+            "name": "Better Auth",
+            "icon": "betterauth",
+            "role": "Entrada por link para a aluna e por senha para a equipe."
+          }
+        ]
+      },
+      {
+        "group": "Dados e e-mail",
+        "items": [
+          {
+            "name": "PostgreSQL",
+            "icon": "postgresql",
+            "role": "Guarda horários, vagas, alunas e marcações."
+          },
+          {
+            "name": "Resend",
+            "icon": "resend",
+            "role": "Envia confirmação, lembrete, cancelamento e link de entrada."
+          }
+        ]
+      },
+      {
+        "group": "Publicação",
+        "items": [
+          {
+            "name": "Coolify",
+            "icon": "coolify",
+            "role": "Publica a cada merge, roda o lembrete e a cópia do banco."
+          },
+          {
+            "name": "Cloudflare",
+            "icon": "cloudflare",
+            "role": "DNS, proxy e o depósito da cópia diária."
+          },
+          {
+            "name": "GitHub",
+            "icon": "github",
+            "role": "Guarda o código e testa cada PR."
+          }
+        ]
+      }
+    ],
+    "challenges": [
+      {
+        "name": "A virada do caderno",
+        "level": 3,
+        "text": "Num dia certo o caderno para: um horário digitado errado aparece para a aluna, no ar.",
+        "plan": "Digitar as marcações antes, rodar uma semana em paralelo e avisar a turma."
+      },
+      {
+        "name": "Cota de 100 envios por dia",
+        "level": 2,
+        "text": "O plano grátis recusa o que passa de 100 no dia, e um lembrete pode não sair.",
+        "plan": "Fila com lembrete e link de entrada na frente, e aviso à dona aos 80 do dia."
+      },
+      {
+        "name": "Tudo num servidor só",
+        "level": 2,
+        "text": "Se o VPS parar, somem o site, o banco e o lembrete ao mesmo tempo.",
+        "plan": "Cópia diária fora do VPS e uma restauração testada antes da virada."
+      },
+      {
+        "name": "Duas alunas na última vaga",
+        "level": 1,
+        "text": "Dois toques ao mesmo tempo podem lotar um horário além das vagas.",
+        "plan": "O banco confere a vaga na hora de gravar e recusa a segunda marcação."
+      }
+    ]
+  },
+  "architecture": {
+    "components": {
+      "logical": {
+        "lanes": [
+          {
+            "title": "Quem usa",
+            "blocks": [
+              {
+                "id": "student",
+                "name": "Aluna",
+                "icon": "person",
+                "role": "pelo celular",
+                "external": true,
+                "text": "Escolhe o horário, cancela e recebe os e-mails."
+              },
+              {
+                "id": "owner",
+                "name": "Dona e instrutoras",
+                "icon": "person",
+                "role": "a equipe",
+                "external": true,
+                "text": "Veem a agenda da semana numa tela e cuidam dos horários."
+              }
+            ]
+          },
+          {
+            "frame": "group",
+            "title": "O projeto",
+            "lanes": [
+              {
+                "title": "Entrada",
+                "blocks": [
+                  {
+                    "id": "door",
+                    "name": "Porta de entrada",
+                    "icon": "edge",
+                    "role": "endereço e proteção",
+                    "text": "Leva o pedido do endereço do estúdio até o sistema e barra excessos."
+                  }
+                ]
+              },
+              {
+                "title": "Agenda",
+                "blocks": [
+                  {
+                    "id": "site",
+                    "name": "Agenda e marcação",
+                    "icon": "page",
+                    "role": "telas e regras",
+                    "text": "Mostra os horários com vaga, grava a marcação e pede a confirmação."
+                  },
+                  {
+                    "id": "reminder",
+                    "name": "Lembrete da véspera",
+                    "icon": "clock",
+                    "role": "uma vez por dia",
+                    "text": "Lê as aulas de amanhã e pede um lembrete para cada aluna."
+                  }
+                ]
+              },
+              {
+                "title": "Dados",
+                "blocks": [
+                  {
+                    "id": "data",
+                    "name": "Agenda e alunas",
+                    "icon": "database",
+                    "role": "o que fica guardado",
+                    "text": "Guarda horários, vagas, marcações, nome, e-mail e telefone."
+                  },
+                  {
+                    "id": "backup",
+                    "name": "Cópia diária",
+                    "icon": "storage",
+                    "role": "para o pior dia",
+                    "text": "Uma cópia do banco por dia, guardada fora do servidor."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Fora do projeto",
+            "blocks": [
+              {
+                "id": "mail",
+                "name": "E-mail",
+                "icon": "mail",
+                "role": "entrega as mensagens",
+                "external": true,
+                "text": "Leva confirmação, lembrete e link de entrada até a caixa da aluna."
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "from": "student",
+            "to": "door",
+            "label": "abre e marca"
+          },
+          {
+            "from": "door",
+            "to": "site",
+            "label": "encaminha"
+          },
+          {
+            "from": "site",
+            "to": "data",
+            "label": "grava"
+          },
+          {
+            "from": "site",
+            "to": "mail",
+            "label": "confirma"
+          },
+          {
+            "from": "reminder",
+            "to": "data",
+            "label": "lê amanhã"
+          },
+          {
+            "from": "reminder",
+            "to": "mail",
+            "label": "lembra"
+          },
+          {
+            "from": "owner",
+            "to": "door",
+            "label": "vê a semana"
+          },
+          {
+            "from": "data",
+            "to": "backup",
+            "label": "copia"
+          }
+        ]
+      },
+      "technical": {
+        "lanes": [
+          {
+            "title": "Quem usa",
+            "blocks": [
+              {
+                "id": "student",
+                "name": "Aluna",
+                "icon": "person",
+                "role": "navegador do celular",
+                "external": true,
+                "text": "Abre o site no celular, marca, cancela e recebe os e-mails."
+              },
+              {
+                "id": "owner",
+                "name": "Dona e instrutoras",
+                "icon": "person",
+                "role": "navegador",
+                "external": true,
+                "text": "Entram com e-mail e senha e veem a semana."
+              }
+            ]
+          },
+          {
+            "title": "Borda",
+            "blocks": [
+              {
+                "id": "cf",
+                "name": "Cloudflare",
+                "icon": "edge",
+                "role": "DNS e proxy, plano grátis",
+                "external": true,
+                "text": "Resolve o domínio, faz o proxy até o VPS e aplica a regra de limite de pedidos."
+              }
+            ]
+          },
+          {
+            "frame": "group",
+            "title": "VPS com Coolify",
+            "lanes": [
+              {
+                "title": "Aplicação",
+                "blocks": [
+                  {
+                    "id": "app",
+                    "name": "Site e API",
+                    "icon": "service",
+                    "role": "Next.js em contêiner",
+                    "text": "Atende as telas e a API, confere a vaga e pede o envio dos e-mails."
+                  },
+                  {
+                    "id": "cron",
+                    "name": "Tarefa do lembrete",
+                    "icon": "clock",
+                    "role": "tarefa agendada do Coolify",
+                    "text": "Uma vez por dia, lê as aulas de amanhã e envia os lembretes."
+                  }
+                ]
+              },
+              {
+                "title": "Dados",
+                "blocks": [
+                  {
+                    "id": "db",
+                    "name": "PostgreSQL",
+                    "icon": "database",
+                    "role": "banco no mesmo servidor",
+                    "text": "Guarda horários, alunas, marcações e a fila de e-mails."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Serviços de fora",
+            "blocks": [
+              {
+                "id": "resend",
+                "name": "Resend",
+                "icon": "mail",
+                "role": "envio de e-mail",
+                "external": true,
+                "text": "Envia os e-mails. No plano grátis, recusa acima de 100 por dia."
+              },
+              {
+                "id": "r2",
+                "name": "Cloudflare R2",
+                "icon": "storage",
+                "role": "cópia do banco",
+                "external": true,
+                "text": "Guarda as 30 cópias diárias mais recentes do banco."
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "from": "student",
+            "to": "cf",
+            "label": "abre e marca"
+          },
+          {
+            "from": "cf",
+            "to": "app",
+            "label": "repassa"
+          },
+          {
+            "from": "app",
+            "to": "db",
+            "label": "grava"
+          },
+          {
+            "from": "app",
+            "to": "resend",
+            "label": "confirma"
+          },
+          {
+            "from": "cron",
+            "to": "db",
+            "label": "lê amanhã"
+          },
+          {
+            "from": "cron",
+            "to": "resend",
+            "label": "lembra"
+          },
+          {
+            "from": "owner",
+            "to": "cf",
+            "label": "vê a semana"
+          },
+          {
+            "from": "db",
+            "to": "r2",
+            "label": "copia"
+          }
+        ]
+      }
+    },
+    "delivery": {
+      "target": {
+        "name": "VPS com Coolify",
+        "text": "um servidor só, em produção"
+      },
+      "repositories": [
+        {
+          "id": "main",
+          "name": "estudio-agenda",
+          "kind": "app",
+          "stack": "TypeScript",
+          "icon": "typescript",
+          "visibility": "private",
+          "text": "Documentos e código num lugar só: telas, API, lembrete, banco e o Dockerfile.",
+          "settings": [
+            {
+              "name": "No PR",
+              "text": "roda os testes"
+            },
+            {
+              "name": "Aprovação",
+              "text": "o merge do PR é o sim da dona"
+            },
+            {
+              "name": "No merge",
+              "text": "o Coolify constrói a imagem e publica"
+            }
+          ],
+          "content": [
+            "app",
+            "cron",
+            "db"
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "main",
+          "to": "target",
+          "label": "publica"
+        }
+      ]
+    }
+  },
+  "cost": {
+    "unit": "R$",
+    "source": "Preços de Hostinger, Resend e Cloudflare, com dólar a R$ 6,00 (suposto). Conta feita, não medida.",
+    "limit": {
+      "value": 150,
+      "note": "Nada avisa por valor: o preço fixo e o plano grátis é que seguram a conta."
+    },
+    "items": [
+      {
+        "id": "vps",
+        "name": "VPS Hostinger KVM 2",
+        "sub": "2 vCPU e 8 GB",
+        "icon": "service",
+        "what": "1 servidor, com o site, o banco, a tarefa e o Coolify",
+        "how": "R$ 77,99 por mês na renovação; R$ 42,99 no contrato de 24 meses"
+      },
+      {
+        "id": "domain",
+        "name": "Domínio",
+        "sub": "registro anual",
+        "icon": "domain",
+        "what": "1 domínio, com o DNS no Cloudflare",
+        "how": "Cerca de US$ 11 por ano a R$ 6,00 o dólar (preço não verificado)"
+      },
+      {
+        "block": "cf",
+        "what": "DNS, proxy e certificado do domínio",
+        "free": "Plano gratuito, com 1 regra de limite de pedidos"
+      },
+      {
+        "block": "app",
+        "what": "o site e a API para 80 alunas",
+        "how": "Roda no VPS, já contado: não é cobrado à parte"
+      },
+      {
+        "block": "db",
+        "what": "600 marcações por mês",
+        "how": "Roda no VPS, já contado: não é cobrado à parte"
+      },
+      {
+        "block": "cron",
+        "what": "1 execução por dia",
+        "how": "Roda no VPS, já contado: não é cobrado à parte"
+      },
+      {
+        "block": "resend",
+        "what": "1.500 e-mails de confirmação, lembrete e cancelamento",
+        "free": "3 mil por mês e 100 por dia, no plano gratuito",
+        "how": "Acima disso, US$ 20 por mês pelo plano de 50 mil e-mails"
+      },
+      {
+        "block": "r2",
+        "what": "1 cópia por dia, com 30 guardadas",
+        "free": "10 GB, 1 milhão de gravações e 10 milhões de leituras por mês",
+        "how": "US$ 0,0185 por GB por mês acima do free tier"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "expected",
+        "name": "Uso esperado",
+        "text": "80 alunas e 1.500 e-mails por mês",
+        "note": "O VPS é quase toda a conta. Proxy, cópia e e-mail cabem no plano grátis.",
+        "values": {
+          "vps": 77.99,
+          "domain": 5.5
+        }
+      },
+      {
+        "id": "bigger",
+        "name": "Estúdio maior",
+        "text": "4 mil e-mails por mês",
+        "note": "Passou de 3 mil e-mails no mês, entra o plano pago de e-mail, e o teto estoura.",
+        "without": [
+          "free"
+        ],
+        "values": {
+          "vps": 77.99,
+          "domain": 5.5,
+          "resend": 120
+        }
+      },
+      {
+        "id": "bots",
+        "name": "Robôs no formulário",
+        "text": "10 mil pedidos de link de entrada",
+        "note": "A conta não sobe: o plano grátis recusa o excesso. O risco é o lembrete não sair.",
+        "without": [
+          "known",
+          "rate"
+        ],
+        "values": {
+          "vps": 77.99,
+          "domain": 5.5
+        }
+      }
+    ],
+    "guards": [
+      {
+        "id": "free",
+        "name": "Plano grátis que recusa",
+        "text": "Acima de 100 por dia ou 3 mil por mês, o e-mail é recusado, sem cobrança.",
+        "holds": [
+          "resend"
+        ]
+      },
+      {
+        "id": "fixed",
+        "name": "VPS de preço fixo",
+        "text": "O contrato é pago adiantado: mais uso não aumenta a cobrança.",
+        "holds": [
+          "vps"
+        ]
+      },
+      {
+        "id": "keep",
+        "name": "Só 30 cópias guardadas",
+        "text": "A cópia mais velha é apagada, e o total fica longe dos 10 GB grátis.",
+        "holds": [
+          "r2"
+        ]
+      },
+      {
+        "id": "known",
+        "name": "Link só para quem é aluna",
+        "text": "O link de entrada só sai para e-mail que a dona cadastrou.",
+        "holds": [
+          "resend"
+        ],
+        "planned": true
+      },
+      {
+        "id": "rate",
+        "name": "Limite de pedidos de link",
+        "text": "Poucos pedidos por e-mail e por endereço; o resto é recusado.",
+        "holds": [
+          "resend"
+        ],
+        "planned": true
+      },
+      {
+        "id": "warn",
+        "name": "Aviso de cota perto do fim",
+        "text": "A dona é avisada quando o dia passa de 80 e-mails.",
+        "holds": [
+          "resend"
+        ],
+        "planned": true
+      }
+    ]
+  }
+}

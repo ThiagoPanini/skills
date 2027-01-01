@@ -1,0 +1,7 @@
+# what the tests write while they run
+out/
+
+# the pages of the sample projects: built from their project.json, about 3 MB each
+samples/**/*.html
+# the working folder each sample run of the skill left behind
+samples/**/.discovery/

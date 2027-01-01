@@ -1,5 +1,7 @@
 # Nenhuma doutrina de teste para as skills
 
+_Reaberto num ponto pelo [ADR 0007](0007-tests-of-a-skill-live-in-the-collection.md): uma skill pode ter os testes dela no acervo, fora do gate._
+
 As skills não têm suíte, workbench nem evals no repositório, e o padrão não exige teste de nenhuma. A suíte da `panlabs-presentation-builder` chegou a ter mais linhas do que a skill e levava de 19 a 27 minutos, e quase todo commit na skill obrigava a mexer nela. Para um acervo pessoal, em que nenhuma skill é crítica, manter a régua custava mais do que o erro que ela pegava. O gate continua, com os autotestes dele, porque julga a forma de toda skill em segundos.
 
 O custo aceito: uma regressão no código de uma skill só aparece em uso.

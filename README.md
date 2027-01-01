@@ -35,6 +35,7 @@ As skills não são publicadas em versões do repositório: a `main` é sempre a
 
 - `skills/`: o acervo, uma pasta por skill.
 - `scripts/`: o gate, o programa que verifica se toda skill segue o padrão.
+- `tests/`: os testes das skills que os têm, uma pasta por skill. O gate não os roda.
 - [`AGENTS.md`](AGENTS.md): as instruções para quem trabalha aqui, agente ou pessoa.
 - [`docs/delivery.md`](docs/delivery.md): como uma mudança chega à `main`.
 - [`docs/adr/`](docs/adr/): as decisões, com o porquê de cada uma.

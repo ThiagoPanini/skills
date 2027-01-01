@@ -1,0 +1,130 @@
+{
+  "from": "Simple Icons 16.42.0",
+  "fetched": "2026-12-31",
+  "older": [
+    "amazonapigateway",
+    "amazoncloudwatch",
+    "amazondynamodb",
+    "amazonroute53",
+    "amazons3",
+    "amazonwebservices",
+    "awslambda",
+    "openai"
+  ],
+  "licences": {
+    "angular": {
+      "name": "Angular",
+      "licence": "CC-BY-4.0",
+      "url": null,
+      "source": "https://angular.dev/press-kit"
+    },
+    "apacheairflow": {
+      "name": "Apache Airflow",
+      "licence": "Apache-2.0",
+      "url": null,
+      "source": "https://apache.org/logos"
+    },
+    "apachekafka": {
+      "name": "Apache Kafka",
+      "licence": "Apache-2.0",
+      "url": null,
+      "source": "https://apache.org/logos"
+    },
+    "apachespark": {
+      "name": "Apache Spark",
+      "licence": "Apache-2.0",
+      "url": null,
+      "source": "https://apache.org/logos"
+    },
+    "apachesuperset": {
+      "name": "Apache Superset",
+      "licence": "Apache-2.0",
+      "url": null,
+      "source": "https://apache.org/logos"
+    },
+    "deno": {
+      "name": "Deno",
+      "licence": "MIT",
+      "url": null,
+      "source": "https://github.com/denoland/docs/blob/5dee713844c7447f80acd4093caa9d350d80bf36/static/img/logo.svg"
+    },
+    "githubcopilot": {
+      "name": "GitHub Copilot",
+      "licence": "MIT",
+      "url": null,
+      "source": "https://primer.style/foundations/icons/copilot-24"
+    },
+    "gnubash": {
+      "name": "GNU Bash",
+      "licence": "MIT",
+      "url": null,
+      "source": "https://github.com/odb/official-bash-logo/tree/61eff022f2dad3c7468f5deb4f06652d15f2c143"
+    },
+    "javascript": {
+      "name": "JavaScript",
+      "licence": "MIT",
+      "url": null,
+      "source": "https://github.com/voodootikigod/logo.js/blob/1544bdeed6d618a6cfe4f0650d04ab8d9cfa76d9/js.svg"
+    },
+    "jenkins": {
+      "name": "Jenkins",
+      "licence": "CC-BY-SA-3.0",
+      "url": null,
+      "source": "https://get.jenkins.io/art/"
+    },
+    "openjdk": {
+      "name": "OpenJDK",
+      "licence": "BSD-3-Clause",
+      "url": null,
+      "source": "https://hg.openjdk.java.net/duke/duke/file/ca00f100dafc/vector/Agent.svg"
+    },
+    "opentelemetry": {
+      "name": "OpenTelemetry",
+      "licence": "CC-BY-4.0",
+      "url": null,
+      "source": "https://cncf-branding.netlify.app/projects/opentelemetry/"
+    },
+    "php": {
+      "name": "PHP",
+      "licence": "CC-BY-SA-4.0",
+      "url": null,
+      "source": "https://php.net/download-logos.php"
+    },
+    "ruby": {
+      "name": "Ruby",
+      "licence": "CC-BY-SA-2.5",
+      "url": null,
+      "source": "https://www.ruby-lang.org/en/about/logo/"
+    },
+    "rust": {
+      "name": "Rust",
+      "licence": "CC-BY-SA-4.0",
+      "url": null,
+      "source": "https://www.rust-lang.org"
+    },
+    "sqlalchemy": {
+      "name": "SQLAlchemy",
+      "licence": "MIT",
+      "url": null,
+      "source": "https://commons.wikimedia.org/wiki/File:SQLAlchemy.svg"
+    },
+    "storybook": {
+      "name": "Storybook",
+      "licence": "MIT",
+      "url": null,
+      "source": "https://github.com/storybookjs/brand/tree/6f4d67f65f8275c53c310a73a8da6c6e96c8488c"
+    },
+    "yarn": {
+      "name": "Yarn",
+      "licence": "CC-BY-4.0",
+      "url": null,
+      "source": "https://github.com/yarnpkg/assets/blob/76d30ca2aebed5b73ea8131d972218fb860bd32d/yarn-kitten-circle.svg"
+    },
+    "zod": {
+      "name": "Zod",
+      "licence": "MIT",
+      "url": null,
+      "source": "https://github.com/colinhacks/zod/blob/ff89187172ac6aa4a6264592980d1628ee785242/logo/Logo%20White.ai"
+    }
+  }
+}
