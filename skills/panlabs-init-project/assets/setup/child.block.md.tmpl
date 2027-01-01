@@ -1,0 +1,20 @@
+## Projeto
+
+`{{NAME}}` é um dos repositórios de `{{PROJECT}}`. {{PURPOSE}}{{#STACK}} Stack: `{{STACK}}`.{{/STACK}}
+
+- **Os documentos, as specs e os tickets do projeto moram no repositório principal**, `{{TRACKER}}`. Numa sessão aberta lá, este repositório é a pasta `{{PATH}}/`. Aqui não há issues: use o `gh` com `--repo {{TRACKER}}`.
+- **Antes de mudar a arquitetura ou o que este repositório combina com outro**, leia no principal o `docs/brief.md` e, se houver, os ADRs de `docs/adr/`.
+- **Antes de mexer em pipeline, em branch ou em configuração do repositório**, leia no mesmo brief a seção «O que o lugar fixa».
+- **Padrão de código:** `CODING_STANDARDS.md`, aqui. Leia antes de codar.
+- **Idioma, commits e PRs:** valem as regras do `AGENTS.md` do principal.
+- **Ordem de entrega:** {{AFTER_SENTENCE}} Como uma entrega atravessa os repositórios: `docs/delivery.md`, no principal.
+{{#INFRA_SENTENCE}}
+- {{INFRA_SENTENCE}}
+{{/INFRA_SENTENCE}}
+{{#TEMPLATE}}
+- **Nasceu do template `{{TEMPLATE}}`.**
+{{/TEMPLATE}}
+{{#PARTS_TABLE}}
+
+{{PARTS_TABLE}}
+{{/PARTS_TABLE}}

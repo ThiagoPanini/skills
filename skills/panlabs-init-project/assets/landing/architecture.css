@@ -1,0 +1,373 @@
+/* ---------- «Arquitetura»: two layers. Each one is a small title, a switch under it and a framed drawing ---------- */
+.arch .layer { margin-top: clamp(44px, 4.4cqw, 64px); }
+.arch .layer + .layer { margin-top: clamp(56px, 5.6cqw, 84px); }
+.arch .layer .kicker { margin-bottom: clamp(18px, 1.8cqw, 22px); }
+
+/* the switch between two ways of showing the same thing: what is chosen is the light one. Over it, faint, what to do with it,
+   centred on it: the column is as wide as the switch, which stays at the left edge of the layer */
+.pick { display: grid; justify-content: start; justify-items: center; gap: 8px; margin-bottom: clamp(16px, 1.6cqw, 20px); }
+.pick-h { margin: 0; font: 400 12px/1 var(--sans); letter-spacing: -.003em; color: var(--t-5); }
+.seg { display: inline-flex; padding: 3px; border: 1px solid rgb(255 255 255 / .16); border-radius: 99px; }
+.seg button { height: 30px; padding: 0 15px; border-radius: 99px; font: 500 13px/1 var(--sans); letter-spacing: -.005em; color: var(--t-2); transition: background .25s ease, color .25s ease; }
+.seg button:hover { color: var(--t-1); }
+.seg button[aria-pressed=true] { background: var(--paper); color: var(--paper-ink); }
+.seg button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* ---------- the frame of a drawing ---------- */
+.dgp { border: 1px solid rgb(255 255 255 / .2); border-radius: 16px; }
+.dgp[hidden] { display: none; }
+.dgp { animation: dgp-in .35s ease; }
+@keyframes dgp-in { from { opacity: 0; } }
+
+/* ---------- what the drawings share: lines, arrow heads, the names of the lines, blocks and the small box ---------- */
+.dg { position: relative; }
+.dg-w { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.dg-w path { fill: none; stroke: rgb(247 248 248 / .34); stroke-width: 1.2; vector-effect: non-scaling-stroke; transition: stroke .25s ease, opacity .25s ease; }
+.has-lit .dg-w path:not(.is-on) { opacity: .2; }
+/* a lit line runs the way its talk goes, from who starts it to who answers: short dashes that walk to the arrow head */
+.dg-w path.is-on { stroke: #fff; stroke-dasharray: 5 4; animation: dg-flow .62s linear infinite; }
+.dg-w path.is-on.back { animation-direction: reverse; }
+@keyframes dg-flow { to { stroke-dashoffset: -9; } }
+/* over each line, a wide one that is not seen: it is what feels the pointer */
+.dg-w path.hit { stroke: transparent; stroke-width: 14px; stroke-dasharray: none; opacity: 1; pointer-events: stroke; animation: none; }
+.dg-h { position: absolute; z-index: 3; width: 6px; height: 6px; border: solid rgb(247 248 248 / .55); border-width: 1.2px 1.2px 0 0; transform: translate(-50%, -50%) rotate(var(--turn)) translateX(-4.5px) rotate(45deg); pointer-events: none; transition: border-color .25s ease, opacity .25s ease; }
+.dg-h.is-on { border-color: #fff; }
+.has-lit .dg-h:not(.is-on) { opacity: .2; }
+/* the name of a line sits on it, on a patch of the page's black; in the components it carries the number of the line */
+.dg-t { position: absolute; z-index: 4; display: inline-flex; align-items: center; gap: 6px; width: max-content; transform: translate(-50%, -50%); padding: 3px 6px; border-radius: 7px; background: var(--bg); font: 500 11px/1.25 var(--sans); text-align: center; color: var(--t-3); cursor: default; transition: color .25s ease, opacity .25s ease; }
+.dg-t.is-side { transform: translate(7px, -50%); text-align: left; }           /* between two blocks of a lane: beside the line, which is short */
+.dg-t.is-lead { transform: translate(0, -50%); }                                /* where the line leaves */
+.dg-t.is-on { color: var(--t-1); }
+.has-lit .dg-t:not(.is-on) { opacity: .2; }
+.dg-t.is-bare { display: none; }
+.dg-t { max-width: var(--room, none); }
+/* The number of a line: the circle that the cards of 02.02 carry, at the size of a name. It hangs on a corner of the words of
+   the name and takes no room: --wl, --wr and --wt say how far the first line of the words is from the edges of the box, and
+   --ll, --lr and --lb the last one. In a drawing made smaller (--z) it keeps its size on the screen. Which corner, and whether
+   beside the words or over them, is chosen in the script. */
+.dg-o { --d: calc(16px / var(--z, 1)); position: absolute; left: calc(var(--wl, 6px) - 1px - var(--d)); top: calc(var(--d) / -2); display: grid; place-items: center; width: var(--d); height: var(--d); border: 1px solid rgb(255 255 255 / .42); border-radius: 50%; background: var(--bg); font: 500 calc(10px / var(--z, 1))/1 var(--mono); font-style: normal; letter-spacing: 0; color: var(--t-1); transition: background .25s ease, color .25s ease, border-color .25s ease; }
+.dg-t.is-tr .dg-o { left: auto; right: calc(var(--wr, 6px) - 1px - var(--d)); }
+.dg-t.is-bl .dg-o { left: calc(var(--ll, 6px) - 1px - var(--d)); top: auto; bottom: calc(var(--d) / -2); }
+.dg-t.is-br .dg-o { left: auto; right: calc(var(--lr, 6px) - 1px - var(--d)); top: auto; bottom: calc(var(--d) / -2); }
+.dg-t.is-over .dg-o { left: calc(var(--wl, 6px) - var(--d) / 2); top: calc(var(--wt, 3px) - var(--d)); }
+.dg-t.is-over.is-tr .dg-o { left: auto; right: calc(var(--wr, 6px) - var(--d) / 2); }
+.dg-t.is-over.is-bl .dg-o { left: calc(var(--ll, 6px) - var(--d) / 2); top: auto; bottom: calc(var(--lb, 3px) - var(--d)); }
+.dg-t.is-over.is-br .dg-o { left: auto; right: calc(var(--lr, 6px) - var(--d) / 2); top: auto; bottom: calc(var(--lb, 3px) - var(--d)); }
+.dg-t.is-on .dg-o { border-color: var(--paper); background: var(--paper); color: var(--paper-ink); }
+/* beside the line between two blocks of a lane there is room for it only on the line, which runs 7px to the left of the name;
+   in a drawing made much smaller it gives way to the left, so as not to reach the words */
+.dg-t.is-side .dg-o { left: min(calc(-7px - var(--d) / 2), calc(4px - var(--d))); top: calc(50% - var(--d) / 2); }
+/* a line with no name shows its number alone, on the line */
+.dg-col .dg-t.is-bare { display: inline-block; width: 0; height: 0; padding: 0; }
+.dg-col .dg-t.is-bare.is-side { transform: translate(-50%, -50%); }
+.dg-col .dg-t.is-bare .dg-o { left: calc(var(--d) / -2); top: calc(var(--d) / -2); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre; }
+.blk { position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px; border: 1px solid rgb(255 255 255 / .16); border-radius: 12px; background: #0E0F12; color: var(--t-1); text-align: center; transition: border-color .25s ease, background .25s ease, opacity .25s ease, box-shadow .25s ease; -webkit-tap-highlight-color: transparent; }
+.blk.is-out { border-style: dashed; border-color: rgb(255 255 255 / .3); }
+.blk:focus-visible, .chip:focus-visible, .dv-card:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.blk-i { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: rgb(255 255 255 / .07); color: var(--t-1); transition: background .25s ease, color .25s ease; }
+.blk-i svg { width: 17px; height: 17px; }
+.blk-i.is-svc { overflow: hidden; border-radius: 7px; background: none; }      /* a service of the place: its official icon, whole, the square in the colour of its family */
+.blk-i.is-svc svg.pv { width: 100%; height: 100%; }
+svg.pv { display: block; }
+.blk-n { max-width: 100%; font: 500 13.5px/1.2 var(--sans); letter-spacing: -.012em; text-wrap: balance; }
+.blk-s { max-width: 100%; margin-top: -3px; font: 400 11.5px/1.25 var(--sans); letter-spacing: -.003em; color: var(--t-3); text-wrap: balance; transition: color .25s ease; }
+.blk:hover, .blk.is-near { border-color: rgb(255 255 255 / .5); }
+.blk.is-lit { border-color: #fff; background: #17181C; }
+.blk.is-lit .blk-i:not(.is-svc) { background: var(--paper); color: var(--paper-ink); }
+.blk:is(.is-lit, .is-near) .blk-s { color: var(--t-2); }
+.has-lit .blk:not(.is-lit, .is-near) { opacity: .34; }
+.dgp-logical .blk-i { width: 36px; height: 36px; border-radius: 10px; }
+.dgp-logical .blk-i svg { width: 19px; height: 19px; }
+.dgp-logical .blk-n { font-size: 14.5px; }
+.tip { position: absolute; z-index: 30; left: 0; top: 0; width: 300px; padding: 14px 16px 15px; border: 1px solid rgb(255 255 255 / .22); border-radius: 12px; background: #17181C; box-shadow: 0 16px 44px rgb(0 0 0 / .6); text-align: left; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .18s ease, visibility 0s linear .18s; }
+.tip.is-on { opacity: 1; visibility: visible; transition: opacity .18s ease; }
+.tip-k { margin: 0 0 7px; font: 500 10.5px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--t-3); }
+.tip-k:empty { display: none; }
+.tip h5 { margin: 0; font: 500 16px/1.25 var(--sans); letter-spacing: -.018em; color: var(--t-1); }
+.tip-t { margin: 6px 0 0; font: 400 13.5px/1.45 var(--sans); letter-spacing: -.003em; color: var(--t-2); text-wrap: pretty; }
+.by { margin: 0; font: 400 12.5px/1.4 var(--sans); color: var(--t-3); }
+:is(.tip-t, .tip-l) + .by { margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--hair); }
+/* in «Resumo»: the resources of a service, and what a repository runs */
+.tip-l { display: grid; gap: 9px; margin-top: 9px; }
+.tip-l li { display: grid; gap: 2px; }
+.tip-l b { font: 500 13.5px/1.35 var(--sans); letter-spacing: -.008em; color: var(--t-1); }
+.tip-l span { font: 400 13px/1.42 var(--sans); letter-spacing: -.003em; color: var(--t-2); text-wrap: pretty; }
+.tip-s { display: grid; gap: 4px; margin: 11px 0 0; padding-top: 10px; border-top: 1px solid var(--hair); }
+.tip-s div { display: grid; grid-template-columns: 70px minmax(0, 1fr); column-gap: 8px; align-items: baseline; }
+.tip-s dt { font: 500 10.5px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--t-3); }
+.tip-s dd { margin: 0; font: 400 13px/1.4 var(--sans); letter-spacing: -.003em; color: var(--t-1); }
+.by b { font-weight: 500; color: var(--t-1); }
+
+/* ---------- the components: the lanes are columns, and a frame goes round the lanes that are inside something ---------- */
+.dg-lane { position: absolute; top: 0; bottom: 0; pointer-events: none; }
+.dg-lane h4 { padding: 0 6px; font: 500 10.5px/1.25 var(--mono); letter-spacing: .08em; text-transform: uppercase; text-align: center; color: var(--t-3); }
+.dg-col.is-open .dg-lane + .dg-lane { border-left: 1px solid var(--hair); }
+.dg-f { position: absolute; border: 1px solid color-mix(in srgb, var(--tone) 58%, transparent); border-radius: 12px; pointer-events: none; }
+.dg-f.is-dashed { border-style: dashed; }
+.dg-f p { position: absolute; left: 11px; top: 9px; display: flex; align-items: center; gap: 7px; margin: 0; font: 500 10.5px/1 var(--mono); letter-spacing: .04em; white-space: nowrap; color: var(--tone); }
+.dg-f p svg { flex: none; width: 15px; height: 15px; border-radius: 3px; }
+/* the lines are drawn once, from the left, when the drawing is on screen; their names come after them */
+.dg-col .dg-w { clip-path: inset(-10px 0 -10px 0); transition: clip-path 1.4s cubic-bezier(.5, 0, .2, 1) .15s; }
+.dg-col.is-waiting .dg-w { clip-path: inset(-10px 100% -10px 0); }
+.dg-col :is(.dg-h, .dg-t) { transition: border-color .25s ease, color .25s ease, opacity .5s ease 1.2s; }
+.dg-col.is-waiting :is(.dg-h, .dg-t) { opacity: 0; }
+.dg-col.has-lit :is(.dg-h, .dg-t) { transition: border-color .25s ease, color .25s ease, opacity .25s ease; }
+.dg-col.is-waiting .hit { pointer-events: none; }
+
+/* ---------- the delivery: who organises on the left, the repositories in their order, and on the right where the project runs ---------- */
+.dv { position: relative; display: grid; grid-template-columns: minmax(0, .74fr) minmax(0, 1.12fr) minmax(0, 1.44fr); column-gap: clamp(64px, 7.4cqw, 108px); row-gap: 44px; padding: 20px 28px 36px; }
+.dv.no-side { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+.dv-c { grid-row: 1; align-self: end; margin: 0 0 -22px; font: 500 10.5px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--t-3); }
+.dv-c b { margin-left: 9px; font-weight: 500; color: var(--t-1); }
+.dv-c span { margin-left: 9px; letter-spacing: .02em; text-transform: none; color: var(--t-3); }
+.dv-side { grid-column: 1; grid-row: 2 / span var(--rows); align-self: center; display: grid; gap: 14px; }
+.dv-card { grid-column: 2; position: relative; z-index: 2; align-self: center; padding: 16px 18px; border: 1px solid rgb(255 255 255 / .16); border-radius: 14px; background: #0E0F12; transition: border-color .25s ease, background .25s ease, opacity .25s ease, box-shadow .25s ease; }
+.dv-side .dv-card, .no-side .dv-card { grid-column: 1; }
+.dv-o { position: absolute; left: -11px; top: -11px; display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid rgb(255 255 255 / .42); border-radius: 50%; background: var(--bg); font: 500 11px/1 var(--mono); font-style: normal; color: var(--t-1); }
+.dv-h { display: flex; align-items: center; gap: 12px; }
+.dv-t { width: 38px; height: 38px; border-radius: 10px; }
+.dv-t svg { width: 19px; height: 19px; }
+.dv-id { flex: 1; min-width: 0; }
+.dv-id h4 { font: 500 16px/1.2 var(--sans); letter-spacing: -.018em; color: var(--t-1); overflow-wrap: anywhere; }
+.dv-id p { margin-top: 3px; font: 500 10.5px/1.3 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--t-3); }
+.dv-x { margin-top: 12px; font: 400 13.5px/1.45 var(--sans); letter-spacing: -.003em; color: var(--t-2); text-wrap: pretty; }
+.dv-s { display: grid; gap: 5px; margin: 12px 0 0; padding-top: 11px; border-top: 1px solid var(--hair); }
+.dv-s div { display: grid; grid-template-columns: 74px minmax(0, 1fr); column-gap: 10px; align-items: baseline; }
+.dv-s dt { font: 500 10.5px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--t-3); }
+.dv-s dd { margin: 0; font: 400 13px/1.4 var(--sans); letter-spacing: -.003em; color: var(--t-1); }
+.dv-in, .dv-m { display: none; }
+/* where the project runs: one frame, and in it a row beside each repository, with the pieces that repository puts there */
+.dv-frame { grid-column: 3; grid-row: 2 / span var(--rows); margin: -16px 0; border: 1px solid rgb(255 255 255 / .3); border-radius: 14px; }
+.no-side .dv-frame { grid-column: 2; }
+.dv-row { grid-column: 3; position: relative; z-index: 2; align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 4px 20px; transition: opacity .25s ease; }
+.no-side .dv-row { grid-column: 2; }
+.dv-row:not(:first-of-type)::before { content: ''; position: absolute; left: 0; right: 0; top: -22px; border-top: 1px solid var(--hair); }
+.dv-row[style*="grid-row:2"]::before { display: none; }
+.dv-g p { margin: 0 0 7px; font: 500 10.5px/1.3 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--t-3); }
+.dv-none { margin: 0; font: 400 13px/1.4 var(--sans); color: var(--t-3); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; height: 30px; padding: 0 10px 0 4px; border: 1px solid rgb(255 255 255 / .14); border-radius: 8px; background: #0E0F12; font: 500 12.5px/1 var(--sans); letter-spacing: -.005em; white-space: nowrap; color: var(--t-1); transition: border-color .2s ease, opacity .2s ease; }
+.chip-r { min-width: 0; overflow: hidden; line-height: 1.3; text-overflow: ellipsis; }
+.chip-s, .slide .chip:not(.is-twin) .chip-r { display: none; }
+.slide .chip:not(.is-twin) .chip-s { display: inline; }
+.chip .blk-i { width: 22px; height: 22px; border-radius: 6px; }
+.chip .blk-i svg { width: 13px; height: 13px; }
+.chip:hover, .chip.is-same { border-color: #fff; }
+.dv:has(.chip.is-same) .chip:not(.is-same) { opacity: .4; }
+.dv-card:hover, .dv-card.is-near { border-color: rgb(255 255 255 / .5); }
+.dv-card.is-lit { border-color: #fff; background: #17181C; }
+.dv-frame { transition: border-color .25s ease; }
+.dv.has-lit :is(.dv-card, .dv-row):not(.is-lit, .is-near) { opacity: .34; }
+
+/* ---------- «Resumo»: the same three columns with every card closed; in the target, each service once, with its icon and its name ---------- */
+/* a column of repositories is as wide as its longest name, up to a share of the drawing; the target takes all that is left */
+.dv.is-brief { grid-template-columns: fit-content(26%) fit-content(30%) minmax(0, 1fr); column-gap: clamp(64px, 8.4cqw, 124px); row-gap: 46px; padding-bottom: 40px; }
+.dv.is-brief.no-side { grid-template-columns: fit-content(36%) minmax(0, 1fr); }
+.dv-card.is-mini { padding: 13px 22px 13px 16px; cursor: default; }
+.is-mini .dv-id h4 { font-size: 16.5px; }
+.dv-c b svg.pv { display: inline-block; width: 15px; height: 15px; margin-right: 7px; border-radius: 3px; vertical-align: -3px; }
+.dv-box { grid-column: 3; grid-row: 2 / span var(--rows); position: relative; z-index: 2; align-self: stretch; display: grid; align-content: center; margin: -14px 0; padding: 22px clamp(14px, 1.8cqw, 26px); border: 1px solid rgb(255 255 255 / .3); border-radius: 14px; transition: border-color .25s ease; }
+.no-side .dv-box { grid-column: 2; }
+.dv-box.is-near { border-color: rgb(255 255 255 / .62); }
+.svcs { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px 4px; }
+.svc { display: grid; justify-items: center; align-content: start; gap: 9px; width: 100%; height: 100%; padding: 10px 4px 9px; border: 1px solid transparent; border-radius: 12px; text-align: center; transition: border-color .2s ease, background .2s ease, opacity .25s ease; -webkit-tap-highlight-color: transparent; }
+.svc .blk-i { width: 44px; height: 44px; border-radius: 9px; }
+.svc .blk-i svg.ln { width: 22px; height: 22px; }
+.svc > span:last-child { font: 500 12.5px/1.25 var(--sans); letter-spacing: -.008em; color: var(--t-2); text-wrap: balance; transition: color .2s ease; }
+.svc:hover { border-color: rgb(255 255 255 / .3); background: #0E0F12; }
+.svc.is-lit { border-color: #fff; background: #17181C; }
+.svc:hover > span:last-child, .svc:is(.is-lit, .is-near) > span:last-child { color: var(--t-1); }
+.svc:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.dv.has-lit .svc:not(.is-lit, .is-near) { opacity: .3; }
+/* it comes once, when it is on screen: the lines and their names after the blocks */
+.dv :is(.dg-w, .dg-h, .dg-t) { transition: border-color .25s ease, color .25s ease, opacity .5s ease .25s; }
+.dv.is-waiting :is(.dg-w, .dg-h, .dg-t) { opacity: 0; }
+.dv.has-lit :is(.dg-h, .dg-t) { transition: border-color .25s ease, color .25s ease, opacity .25s ease; }
+
+/* ---------- on a narrow screen: the lanes as a plain list, each path as a numbered one, and the delivery in one column ---------- */
+.lst { display: none; }
+.lst-g + .lst-g { margin-top: 30px; }
+.lst-g h4 { padding-bottom: 12px; border-bottom: 1px solid var(--hair-2); font: 500 14px/1.3 var(--sans); letter-spacing: -.005em; color: var(--t-3); }
+.lst-b { width: 100%; }
+.lst .tile.blk-i { width: 44px; height: 44px; border-radius: 12px; }
+.lst .tile.blk-i svg { width: 21px; height: 21px; }
+.lst li:last-child .lst-b { border-bottom: 0; }
+.lst-t { padding: 0 0 16px 60px; }
+.lst-t p:first-child { margin: 0 0 8px; font: 400 14.5px/1.5 var(--sans); color: var(--t-2); }
+/* whom the block talks to: where there are no lines, each one is said */
+.lst-l { display: grid; gap: 5px; margin: 10px 0 10px; font: 400 13.5px/1.4 var(--sans); color: var(--t-2); }
+.lst-l li { display: flex; flex-wrap: wrap; gap: 3px 8px; }
+.lst-l i { font-style: normal; color: var(--t-3); }
+.lst-l b { font-weight: 500; color: var(--t-1); }
+.lst-l .dg-o { --d: 18px; position: relative; inset: auto; flex: none; align-self: flex-start; font-size: 10.5px; color: var(--t-1); }
+@container sec (max-width: 959.98px) {
+  .dgp { border: 0; border-radius: 0; }
+  .dgp .dg { display: none; }
+  .lst { display: block; }
+  .dv { display: block; padding: 0; }
+  .dv-c, .dv-frame, .dv .dg-w, .dv .dg-h, .dv .dg-t, .dv .tip { display: none; }
+  .dv-side { display: grid; gap: 12px; }
+  .dv-card { margin-top: 26px; }
+  .dv-side .dv-card:first-child { margin-top: 0; }
+  .dv-in { display: grid; gap: 6px; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--hair); font: 400 13px/1.4 var(--sans); color: var(--t-2); }
+  .dv-in li { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+  .dv-in i { font-style: normal; color: var(--t-3); }
+  .dv-in b { font-weight: 500; color: var(--t-1); }
+  .dv-row { margin: 0 0 0 11px; padding: 16px 0 4px 18px; border-left: 1px solid var(--hair-2); }
+  .dv-row::before { display: none; }
+  .dv-m { display: block; margin: 0; font: 500 10.5px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--t-3); }
+  .dv.is-brief { padding: 0; }
+  .dv-card.is-mini { margin-top: 12px; }
+  .dv-box { display: block; margin: 26px 0 0; padding: 16px 12px 12px; }
+  .dv-box .dv-m { margin: 0 0 12px 6px; }
+  .svcs { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px 2px; }
+}
+
+/* ---------- the presentation ---------- */
+.s-arch { padding: 96px 70px 78px; }
+.s-arch .kicker { margin: 10px 0 12px; }
+.s-arch .pick { flex: none; margin-bottom: 14px; }
+.s-arch .seg button { cursor: default; }
+.s-arch .dgp { flex: none; }
+.s-arch .dg-lane h4 { font-size: 12px; }
+.s-arch .dg-f p { font-size: 12px; }
+.s-arch .dg-t { font-size: 13px; }
+.s-arch .dg-t.is-side { padding: 2px 5px; font-size: 12px; }
+.s-arch .dg-o { --d: calc(19px / var(--z, 1)); font-size: calc(12px / var(--z, 1)); }
+.s-arch .dgp-logical .blk { gap: 10px; border-radius: 14px; }
+.s-arch .dgp-logical .blk-i { width: 46px; height: 46px; border-radius: 13px; }
+.s-arch .dgp-logical .blk-i svg { width: 24px; height: 24px; }
+.s-arch .dgp-logical .blk-n { font-size: 18px; }
+.s-arch .dgp-logical .dg-t { font-size: 14.5px; }
+.s-arch .tip { width: 356px; padding: 17px 19px; }
+.s-arch .tip h5 { font-size: 19px; }
+.s-arch .tip-t, .s-arch .tip-l b, .s-arch .tip-l span, .s-arch .tip-s dd { font-size: 16px; }
+.s-arch .tip-k, .s-arch .by, .s-arch .tip-s dt { font-size: 13px; }
+.s-arch .tip-s div { grid-template-columns: 88px minmax(0, 1fr); }
+/* «Detalhe» on a slide: no second line of words in a card, and each setting on one line */
+.s-arch .dv { grid-template-columns: minmax(0, .56fr) minmax(0, 1.2fr) minmax(0, 1.24fr); column-gap: 80px; row-gap: 30px; padding: 16px 28px 28px; }
+.s-arch .dv-c { margin-bottom: -10px; font-size: 12px; }
+.s-arch .dv-card { padding: 12px 16px 13px; }
+.s-arch .dv-x { display: none; }
+.s-arch .dv-t { width: 36px; height: 36px; }
+.s-arch .dv-id h4 { font-size: 17.5px; }
+.s-arch .dv-id p { font-size: 11.5px; }
+.s-arch .dv-s { gap: 3px; margin-top: 9px; padding-top: 8px; }
+.s-arch .dv-s div { grid-template-columns: 84px minmax(0, 1fr); }
+.s-arch .dv-s dt { font-size: 11.5px; }
+.s-arch .dv-s dd { font-size: 14px; line-height: 1.36; }
+.s-arch .dv-frame { margin: -11px 0; }
+.s-arch .dv-row { gap: 8px; padding: 0 18px; }
+.s-arch .dv-row:not(:first-of-type)::before { top: -15px; }
+.s-arch .dv-g p { margin-bottom: 6px; font-size: 11.5px; }
+.s-arch .chip { height: 30px; font-size: 13.5px; }
+/* «Resumo» on a slide: everything larger, for the back of the room */
+.s-arch .dv.is-brief { grid-template-columns: fit-content(26%) fit-content(30%) minmax(0, 1fr); column-gap: 134px; row-gap: 76px; padding: 48px 36px 76px; }
+.s-arch .dv.is-brief.no-side { grid-template-columns: fit-content(36%) minmax(0, 1fr); }
+.s-arch .dv.is-brief .dv-c { margin-bottom: -24px; font-size: 13px; }
+.s-arch .dv-card.is-mini { padding: 18px 28px 18px 20px; }
+.s-arch .is-mini .dv-t { width: 46px; height: 46px; border-radius: 12px; }
+.s-arch .is-mini .dv-t svg { width: 23px; height: 23px; }
+.s-arch .is-mini .dv-id h4 { font-size: 21px; }
+.s-arch .is-brief .dv-o { left: -13px; top: -13px; width: 26px; height: 26px; font-size: 13px; }
+.s-arch .is-brief .dg-t { font-size: 14.5px; }
+.s-arch .dv-box { margin: -18px 0; padding: 30px 30px; }
+.s-arch .svcs { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 22px 4px; }
+.s-arch .svc { gap: 12px; padding: 12px 6px; }
+.s-arch .svc .blk-i { width: 60px; height: 60px; border-radius: 12px; }
+.s-arch .svc > span:last-child { font-size: 16.5px; }
+
+/* ---------- the delivery on a slide, with one repository to five: as it is above, larger (is-roomy) or tighter (is-tight) ---------- */
+/* a line that goes round the others, on the left of its column: its name stays outside the cards */
+.s-arch .dg-t.is-round { transform: translate(-100%, -50%); }
+.slide.s-arch .dv.no-side.has-round { padding-left: 112px; }
+.s-arch .dv.is-tight.has-round:not(.is-brief, .no-side) .dv-card[data-col=mid] { margin-left: 24px; }
+/* with no one who only organises, two columns: the repositories and the target take the whole width */
+.s-arch .dv.no-side { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.s-arch .dv.is-brief.no-side .svcs { grid-template-columns: repeat(auto-fit, minmax(112px, 150px)); justify-content: center; }
+
+/* larger or tighter, the drawing has a least height, and the rows of the repositories share what is left of it */
+.s-arch .dv:is(.is-roomy, .is-tight) { grid-template-rows: min-content repeat(var(--rows), auto); }
+
+/* one or two repositories that deliver (is-roomy, set by the script when it fits): the drawing takes the stage */
+.s-arch .dv.is-roomy { min-height: 560px; }
+.s-arch .dv.is-roomy:not(.is-brief) { grid-template-columns: minmax(0, .8fr) minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 96px; row-gap: 36px; padding: 26px 32px 36px; }
+.s-arch .dv.is-roomy.no-side:not(.is-brief) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 136px; }
+.s-arch .is-roomy:not(.is-brief) .dv-c { margin-bottom: -12px; font-size: 13px; }
+.s-arch .is-roomy:not(.is-brief) .dv-card { padding: 22px 24px 24px; }
+.s-arch .is-roomy:not(.is-brief) .dv-t { width: 46px; height: 46px; border-radius: 12px; }
+.s-arch .is-roomy:not(.is-brief) .dv-t svg { width: 23px; height: 23px; }
+.s-arch .is-roomy:not(.is-brief) .dv-id h4 { font-size: 21px; }
+.s-arch .is-roomy:not(.is-brief) .dv-id p { font-size: 13px; }
+.s-arch .is-roomy:not(.is-brief) .dv-x { display: block; margin-top: 16px; font-size: 17px; }
+.s-arch .is-roomy:not(.is-brief) .dv-s { gap: 8px; margin-top: 16px; padding-top: 14px; }
+.s-arch .is-roomy:not(.is-brief) .dv-s div { grid-template-columns: 100px minmax(0, 1fr); }
+.s-arch .is-roomy:not(.is-brief) .dv-s dt { font-size: 13px; }
+.s-arch .is-roomy:not(.is-brief) .dv-s dd { font-size: 16.5px; }
+.s-arch .is-roomy:not(.is-brief) .dv-row { gap: 18px; padding: 14px 30px; }
+.s-arch .is-roomy:not(.is-brief) .dv-g p { margin-bottom: 10px; font-size: 13px; }
+.s-arch .is-roomy:not(.is-brief) .chips { gap: 9px; }
+.s-arch .is-roomy:not(.is-brief) .chip { height: 42px; gap: 10px; padding: 0 15px 0 6px; border-radius: 10px; font-size: 16.5px; }
+.s-arch .is-roomy:not(.is-brief) .chip .blk-i { width: 30px; height: 30px; border-radius: 8px; }
+.s-arch .is-roomy:not(.is-brief) .chip .blk-i svg.ln { width: 17px; height: 17px; }
+.s-arch .is-roomy:not(.is-brief) .chips:has(> :nth-child(7)) { gap: 6px; }      /* many pieces: each one smaller */
+.s-arch .is-roomy:not(.is-brief) .chips:has(> :nth-child(7)) .chip { height: 32px; gap: 7px; padding: 0 10px 0 4px; border-radius: 8px; font-size: 14px; }
+.s-arch .is-roomy:not(.is-brief) .chips:has(> :nth-child(7)) .blk-i { width: 23px; height: 23px; border-radius: 6px; }
+.s-arch .is-roomy:not(.is-brief) .chips:has(> :nth-child(7)) .blk-i svg.ln { width: 13px; height: 13px; }
+.s-arch .is-roomy:not(.is-brief) .dg-t { font-size: 15px; }
+.s-arch .dv.is-brief.is-roomy { column-gap: 150px; row-gap: 90px; padding: 52px 44px 70px; }
+.s-arch .is-brief.is-roomy .dv-card.is-mini { padding: 26px 36px 26px 26px; border-radius: 18px; }
+.s-arch .is-brief.is-roomy .is-mini .dv-t { width: 58px; height: 58px; border-radius: 15px; }
+.s-arch .is-brief.is-roomy .is-mini .dv-t svg { width: 29px; height: 29px; }
+.s-arch .is-brief.is-roomy .is-mini .dv-id h4 { font-size: 25px; }
+.s-arch .is-brief.is-roomy .dv-box { padding: 34px; }
+.s-arch .is-brief.is-roomy .svcs { grid-template-columns: repeat(auto-fit, minmax(128px, 164px)); justify-content: center; gap: 30px 10px; }
+.s-arch .is-brief.is-roomy .svc { gap: 14px; }
+.s-arch .is-brief.is-roomy .svc .blk-i { width: 72px; height: 72px; border-radius: 15px; }
+.s-arch .is-brief.is-roomy .svc .blk-i svg.ln { width: 34px; height: 34px; }
+.s-arch .is-brief.is-roomy .svc > span:last-child { font-size: 18px; }
+.s-arch .is-brief.is-roomy .dg-t { font-size: 16px; }
+
+/* more than the height holds (is-tight): in «Detalhe» a card lies down, who it is on the left and its settings on the right;
+   who only organises stands, its logo over its name. --target, the width of the target, is chosen by the script */
+.s-arch .dv.is-tight { min-height: 600px; }
+.s-arch .dv.is-tight:not(.is-brief) { grid-template-columns: minmax(0, 188px) minmax(0, 1fr) minmax(0, var(--target, 360px)); column-gap: 72px; row-gap: 22px; padding: 14px 28px 22px; }
+.s-arch .dv.is-tight.no-side:not(.is-brief) { grid-template-columns: minmax(0, 1fr) minmax(0, var(--target, 360px)); column-gap: 96px; }
+.s-arch .is-tight:not(.is-brief) .dv-card { padding: 7px 14px; }
+.s-arch .is-tight:not(.is-brief) .dv-card[data-col=mid] { display: grid; grid-template-columns: 224px minmax(0, 1fr); column-gap: 14px; align-items: center; }
+.s-arch .is-tight.no-side:not(.is-brief) .dv-card[data-col=mid] { grid-template-columns: 300px minmax(0, 1fr); }
+.s-arch .is-tight:not(.is-brief) [data-col=mid] .dv-s { margin: 0; padding: 0 0 0 13px; border-top: 0; border-left: 1px solid var(--hair); }
+.s-arch .is-tight:not(.is-brief) .dv-side .dv-h { flex-direction: column; align-items: flex-start; gap: 8px; }
+.s-arch .is-tight:not(.is-brief) .dv-side .dv-id { flex: none; width: 100%; }
+.s-arch .is-tight:not(.is-brief) :is(.dv-c, .dv-id p, .dv-g p, .dv-s dt) { font-size: 12.5px; }
+.s-arch .is-tight:not(.is-brief) .dv-o { font-size: 12.5px; }
+.s-arch .is-tight:not(.is-brief) .dv-s { gap: 1px; }
+.s-arch .is-tight:not(.is-brief) .dv-s dt { line-height: 1.2; }
+.s-arch .is-tight:not(.is-brief) .dv-s dd { font-size: 13px; line-height: 1.26; }
+.s-arch .is-tight:not(.is-brief) .dv-s div { grid-template-columns: 82px minmax(0, 1fr); }
+.s-arch .is-tight:not(.is-brief) .dv-side .dv-s div { grid-template-columns: minmax(0, 1fr); }
+.s-arch .is-tight:not(.is-brief) .dv-row { gap: 6px; padding: 0 12px; }
+.s-arch .is-tight:not(.is-brief) .dv-g p { margin-bottom: 4px; }
+.s-arch .is-tight:not(.is-brief) .chips { gap: 4px; }
+.s-arch .is-tight:not(.is-brief) .chip { height: 26px; font-size: 13px; }
+.s-arch .is-tight:not(.is-brief) .chip .blk-i { width: 19px; height: 19px; }
+.s-arch .is-tight:not(.is-brief):has(.chip:nth-child(9)) .chips { gap: 3px; }      /* a repository that puts many pieces there: all of them smaller */
+.s-arch .is-tight:not(.is-brief):has(.chip:nth-child(9)) .chip { height: 22px; gap: 5px; padding: 0 7px 0 2px; border-radius: 6px; font-size: 12.5px; }
+.s-arch .is-tight:not(.is-brief):has(.chip:nth-child(9)) .chip .blk-i { width: 16px; height: 16px; border-radius: 4px; }
+.s-arch .is-tight:not(.is-brief):has(.chip:nth-child(9)) .chip .blk-i svg.ln { width: 11px; height: 11px; }
+.s-arch .dv.is-brief.is-tight { grid-template-columns: fit-content(24%) fit-content(28%) minmax(0, 1fr); column-gap: 110px; row-gap: 40px; padding: 26px 28px 30px; }
+.s-arch .dv.is-brief.is-tight.no-side { grid-template-columns: fit-content(32%) minmax(0, 1fr); }
+.s-arch .is-brief.is-tight .dv-c { margin-bottom: -14px; }
+.s-arch .is-brief.is-tight .dv-card.is-mini { padding: 11px 18px 11px 14px; }
+.s-arch .is-brief.is-tight .is-mini .dv-t { width: 38px; height: 38px; border-radius: 10px; }
+.s-arch .is-brief.is-tight .is-mini .dv-t svg { width: 19px; height: 19px; }
+.s-arch .is-brief.is-tight .is-mini .dv-id h4 { font-size: 18px; }
+.s-arch .is-brief.is-tight .dv-box { margin: -12px 0; padding: 16px 18px; }
+.s-arch .is-brief.is-tight .svcs { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px 4px; }
+.s-arch .is-brief.is-tight .svc { gap: 8px; padding: 7px 4px; }
+.s-arch .is-brief.is-tight .svc .blk-i { width: 44px; height: 44px; border-radius: 9px; }
+.s-arch .is-brief.is-tight .svc > span:last-child { font-size: 14px; }
+
+@media (prefers-reduced-motion: reduce) { .arch * { transition: none !important; animation: none !important; } }
+html.still .arch * { transition: none !important; animation: none !important; }

@@ -1,0 +1,189 @@
+{
+  "name": "Inscrições",
+  "summary": "A página de inscrição dos encontros da comunidade: a pessoa se inscreve, recebe a confirmação por e-mail e a organização vê a lista.",
+  "updated": "2026-12-29",
+  "request": "Preciso de uma página de inscrição para os encontros da comunidade: a pessoa se inscreve sozinha, recebe a confirmação por e-mail e a organização vê a lista de quem vem.",
+  "repository": "https://github.com/comunidade/inscricoes",
+  "overview": {
+    "ai": {
+      "agent": "claude-code",
+      "model": "Claude Sonnet 5.6",
+      "says": "O Inscrições tira a lista de presença da planilha: cada pessoa se inscreve sozinha, recebe a confirmação na hora, e a organização para de conferir nomes à mão."
+    },
+    "leads": {
+      "pains": "Hoje a inscrição é uma planilha aberta, e conferir quem vem dá trabalho a cada encontro.",
+      "stack": "Uma página estática, uma função que grava a inscrição e manda o e-mail, e tudo criado por código.",
+      "challenges": "O e-mail que precisa chegar, o dado pessoal que pede cuidado e duas partes que mudam juntas."
+    },
+    "pains": [
+      {
+        "name": "A planilha é aberta",
+        "text": "Qualquer pessoa com o link vê os nomes das outras e pode apagar uma linha.",
+        "relief": "Cada pessoa vê só a própria inscrição, e só a organização vê a lista."
+      },
+      {
+        "name": "Ninguém recebe confirmação",
+        "text": "Quem se inscreve não sabe se deu certo e pergunta no grupo.",
+        "relief": "A confirmação chega por e-mail assim que a inscrição é gravada."
+      },
+      {
+        "name": "A lista é conferida à mão",
+        "text": "Antes de cada encontro alguém tira os nomes repetidos da planilha.",
+        "relief": "A lista sai pronta, sem repetidos, na ordem de chegada."
+      }
+    ],
+    "stack": [
+      {
+        "group": "Página",
+        "items": [
+          { "name": "React", "icon": "react", "role": "Desenha o formulário de inscrição." },
+          { "name": "TypeScript", "icon": "typescript", "role": "A linguagem da página." },
+          { "name": "Vite", "role": "Monta a página em arquivos estáticos." }
+        ]
+      },
+      {
+        "group": "Inscrição",
+        "items": [
+          { "name": "Python", "icon": "python", "role": "A linguagem da função." },
+          { "name": "Lambda", "icon": "awslambda", "role": "Grava a inscrição e pede o envio do e-mail." },
+          { "name": "DynamoDB", "icon": "amazondynamodb", "role": "Guarda a lista, cobrada por uso." },
+          { "name": "SES", "icon": "amazonwebservices", "role": "Envia o e-mail de confirmação." }
+        ]
+      },
+      {
+        "group": "Entrega",
+        "items": [
+          { "name": "Terraform", "icon": "terraform", "role": "Cria tudo o que a página usa." },
+          { "name": "GitHub Actions", "icon": "githubactions", "role": "Testa no PR e publica no merge." }
+        ]
+      }
+    ],
+    "challenges": [
+      {
+        "name": "O e-mail precisa chegar",
+        "level": 3,
+        "text": "O provedor só libera o envio depois de aprovar o remetente, e isso leva dias.",
+        "plan": "Pedir a liberação na primeira entrega, com um endereço de teste até lá."
+      },
+      {
+        "name": "Dado pessoal na lista",
+        "level": 2,
+        "text": "Nome e e-mail de cada inscrito ficam guardados, e um vazamento não se desfaz.",
+        "plan": "Só a organização lê a lista, e os dados somem trinta dias depois do encontro."
+      },
+      {
+        "name": "Página e função mudam juntas",
+        "level": 1,
+        "text": "Um campo novo no formulário pede mudança na página e na função ao mesmo tempo.",
+        "plan": "As duas ficam no mesmo repositório, e um merge leva as duas."
+      }
+    ]
+  },
+  "architecture": {
+    "components": {
+      "logical": {
+        "lanes": [
+          { "title": "Quem usa", "blocks": [
+            { "id": "person", "name": "Pessoa", "icon": "person", "role": "quem se inscreve", "external": true, "text": "Abre a página, preenche o formulário e recebe a confirmação por e-mail." },
+            { "id": "org", "name": "Organização", "icon": "person", "role": "quem organiza", "external": true, "text": "Consulta a lista de quem vem a cada encontro." }
+          ] },
+          { "frame": "group", "title": "O projeto", "lanes": [
+            { "title": "Página", "blocks": [
+              { "id": "page", "name": "Página de inscrição", "icon": "page", "role": "o formulário", "text": "Mostra o formulário e envia a inscrição. É feita de arquivos prontos." }
+            ] },
+            { "title": "Inscrição", "blocks": [
+              { "id": "signup", "name": "Registro", "icon": "function", "role": "recebe a inscrição", "text": "Confere a inscrição, grava na lista e pede o envio da confirmação." },
+              { "id": "list", "name": "Lista de inscritos", "icon": "database", "role": "quem vem", "text": "Guarda uma inscrição por pessoa e por encontro, na ordem de chegada." }
+            ] }
+          ] },
+          { "title": "Fora do projeto", "blocks": [
+            { "id": "mail", "name": "E-mail", "icon": "mail", "role": "entrega a confirmação", "external": true, "text": "Leva a confirmação até a caixa de entrada de quem se inscreveu." }
+          ] }
+        ],
+        "links": [
+          { "from": "person", "to": "page", "label": "abre" },
+          { "from": "page", "to": "signup", "label": "envia a inscrição" },
+          { "from": "signup", "to": "list", "label": "grava" },
+          { "from": "signup", "to": "mail", "label": "pede a confirmação" },
+          { "from": "org", "to": "list", "label": "consulta" }
+        ]
+      },
+      "technical": {
+        "provider": "aws",
+        "lanes": [
+          { "title": "Entrada", "blocks": [
+            { "id": "person", "name": "Pessoa", "icon": "person", "role": "navegador", "external": true, "text": "Abre a página no navegador e envia o formulário." }
+          ] },
+          { "frame": "cloud", "title": "AWS Cloud", "lanes": [
+            { "title": "Página", "blocks": [
+              { "id": "cdn", "service": "cloudfront", "name": "distribuição da página", "text": "Entrega a página e encaminha a inscrição à função." },
+              { "id": "bucket", "service": "s3", "name": "bucket da página", "text": "Guarda os arquivos da página. É privado." }
+            ] },
+            { "title": "Inscrição", "blocks": [
+              { "id": "signup", "service": "lambda", "name": "função de inscrição", "text": "Grava a inscrição na tabela e pede o envio do e-mail." },
+              { "id": "table", "service": "dynamodb", "name": "tabela de inscritos", "text": "Guarda a lista, cobrada por uso." }
+            ] },
+            { "title": "E-mail", "blocks": [
+              { "id": "sender", "service": "ses", "name": "remetente aprovado", "text": "Envia o e-mail de confirmação. O remetente precisa de aprovação antes do primeiro envio." }
+            ] }
+          ] }
+        ],
+        "links": [
+          { "from": "person", "to": "cdn", "label": "abre e envia" },
+          { "from": "cdn", "to": "bucket", "label": "lê" },
+          { "from": "cdn", "to": "signup", "label": "/inscricao" },
+          { "from": "signup", "to": "table", "label": "grava" },
+          { "from": "signup", "to": "sender", "label": "envia" }
+        ]
+      }
+    },
+    "delivery": {
+      "target": { "name": "Conta da AWS", "text": "uma conta, só produção" },
+      "repositories": [
+        { "id": "docs", "name": "inscricoes", "kind": "principal", "stack": "documentos", "visibility": "public",
+          "text": "Guarda o brief, as specs e os tickets, e aponta para os outros dois." },
+        { "id": "infra", "name": "inscricoes-infra", "kind": "infra", "stack": "Terraform", "icon": "terraform", "visibility": "public",
+          "text": "Cria tudo o que a página e a função usam.",
+          "settings": [ { "name": "No PR", "text": "faz o plan" }, { "name": "No merge", "text": "faz o apply" } ],
+          "creates": ["cdn", "bucket", "signup", "table", "sender"] },
+        { "id": "app", "name": "inscricoes-app", "kind": "app", "stack": "React e Python", "visibility": "public",
+          "text": "A página e a função, que mudam juntas.",
+          "settings": [ { "name": "No PR", "text": "roda os testes" }, { "name": "No merge", "text": "publica a página e o código da função" } ],
+          "content": ["bucket", "signup"] }
+      ],
+      "links": [
+        { "from": "docs", "to": "infra", "label": "ponteiro" },
+        { "from": "docs", "to": "app", "label": "ponteiro" },
+        { "from": "infra", "to": "app", "label": "nomes dos recursos" },
+        { "from": "infra", "to": "target", "label": "cria" },
+        { "from": "app", "to": "target", "label": "publica" }
+      ]
+    }
+  },
+  "cost": {
+    "unit": "US$",
+    "source": "Preços públicos da AWS em sa-east-1, sem impostos. Conta feita, ainda não medida.",
+    "limit": { "value": 5, "alert": 3, "note": "É um aviso, não uma trava: a conta continua correndo depois dele." },
+    "items": [
+      { "block": "cdn", "what": "5 mil requisições e 200 MB de saída", "free": "1 TB de saída e 10 milhões de requisições por mês, sem prazo" },
+      { "block": "bucket", "what": "a página guardada e as leituras da CDN", "how": "US$ 0,04 por GB guardado e US$ 0,56 por milhão de leituras" },
+      { "block": "signup", "what": "300 inscrições", "free": "1 milhão de execuções por mês, sem prazo", "how": "US$ 0,20 por milhão de execuções acima do free tier" },
+      { "block": "table", "what": "300 gravações e mil leituras", "how": "US$ 0,94 por milhão de gravações e US$ 0,19 por milhão de leituras" },
+      { "block": "sender", "what": "300 e-mails de confirmação", "how": "US$ 0,10 por mil e-mails" },
+      { "id": "domain", "name": "Domínio", "sub": "registro anual", "icon": "domain", "what": "1 domínio", "how": "US$ 12 por ano, contados como US$ 1 por mês" }
+    ],
+    "scenarios": [
+      { "id": "expected", "name": "Uso esperado", "text": "300 inscrições por mês", "note": "O domínio é quase toda a conta. O resto são centavos ou cabe no free tier.",
+        "values": { "bucket": 0.0029, "table": 0.0005, "sender": 0.03, "domain": 1 } },
+      { "id": "peak", "name": "Evento grande", "text": "3 mil inscrições num mês", "note": "Um encontro dez vezes maior ainda custa pouco: quem cresce é o envio de e-mail.",
+        "values": { "bucket": 0.02, "table": 0.0047, "sender": 0.3, "domain": 1 } },
+      { "id": "bots", "name": "Robôs sem limite", "text": "100 mil envios do formulário", "note": "Sem o limite de envios, um robô faria a conta passar do dobro do teto.", "without": ["rate"],
+        "values": { "bucket": 0.05, "signup": 0.4, "table": 0.25, "sender": 10, "domain": 1 } }
+    ],
+    "guards": [
+      { "id": "rate", "name": "Limite de envios", "text": "A função aceita poucas inscrições por minuto e recusa o resto.", "holds": ["signup", "table", "sender"] },
+      { "id": "alarm", "name": "Aviso de orçamento", "text": "Avisa por e-mail quando a conta passa de US$ 3.", "holds": [] },
+      { "id": "captcha", "name": "Confirmação contra robôs", "text": "Entra na entrega 2: o formulário pede uma prova de que é gente.", "holds": ["signup", "sender"], "planned": true }
+    ]
+  }
+}

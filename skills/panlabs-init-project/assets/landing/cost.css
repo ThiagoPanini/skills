@@ -1,0 +1,545 @@
+/* ---------- «Custos e FinOps»: two layers, the map and the dial. Each one is a small title and a panel ---------- */
+.cost, .s-cost { --c-warn: #E2A84B; --c-over: rgb(229 116 123); }
+.cost .layer { margin-top: clamp(44px, 4.4cqw, 64px); }
+.cost .layer + .layer { margin-top: clamp(56px, 5.6cqw, 84px); }
+/* an official icon of the place, in its square, and a line icon of the kit: the size comes from whoever holds it */
+.cost .pv, .s-cost .pv { display: block; width: 100%; height: 100%; border-radius: 22%; }
+.cost .ln, .s-cost .ln { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* the panel of both layers: the same outline, on the page's black, and the same room inside its cells */
+.cm-panel, .cd-panel { --in: clamp(20px, 2.9cqw, 40px); --top: 26px; border: 1px solid rgb(255 255 255 / .2); border-radius: 16px; }
+/* where the figures come from: under a panel, starting at its left edge */
+.cm-note, .cd-source { margin: 14px 0 0; font: 400 12.5px/1.45 var(--sans); letter-spacing: -.003em; color: var(--t-3); text-wrap: pretty; }
+
+/* =================================================== 03.01: the map =================================================== */
+/* one panel in two cells: the bill and what protects it on the left, the place where it runs on the right. Both cells have the
+   same room over and under: the first label of the left one and the top of the frame are on one line, and the frame goes down
+   to where the other cell ends */
+.cm-map { position: relative; }
+.cm-panel { display: grid; grid-template-columns: minmax(0, .32fr) minmax(0, .68fr); }
+.cm-rail { min-width: 0; padding: var(--top) var(--in); border-right: 1px solid var(--hair); }
+.cm-side { display: flex; flex-direction: column; min-width: 0; padding: var(--top); }
+.cm-k { margin: 0; font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--t-3); }
+.cm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre; }
+
+/* ---------- the bill and its limit ---------- */
+.cm-total { margin: 16px 0 0; font: 500 44px/1 var(--mono); letter-spacing: -.055em; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--t-1); }
+.cm-total small { font-size: .5em; letter-spacing: -.03em; color: var(--t-3); }
+.cm-basis { margin: 10px 0 0; font: 400 14px/1.45 var(--sans); letter-spacing: -.003em; color: var(--t-2); text-wrap: pretty; }
+.cm-limit { margin-top: 24px; }
+.cm-meter { position: relative; height: 4px; border-radius: 4px; background: rgb(255 255 255 / .1); }
+.cm-fill { position: absolute; left: 0; top: 0; bottom: 0; min-width: 4px; border-radius: 4px; background: var(--t-1); transform-origin: 0 50%; }
+.cm-limit.is-warn .cm-fill { background: var(--c-warn); }
+.cm-limit.is-over .cm-fill { background: var(--c-over); }
+.cm-tick { position: absolute; top: -3px; width: 1px; height: 10px; background: rgb(247 248 248 / .55); }
+.cm-limit p { margin: 11px 0 0; font: 400 12.5px/1.45 var(--sans); letter-spacing: -.003em; color: var(--t-3); }
+.cm-limit em { font-style: normal; white-space: nowrap; color: var(--t-1); }
+.cm-limit b { font-weight: 500; color: var(--c-warn); }
+.cm-limit.is-over b { color: var(--c-over); }
+
+/* ---------- the protections ---------- */
+.cm-guards { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--hair); }
+.cm-hint { margin: 8px 0 0; font: 400 12px/1.4 var(--sans); letter-spacing: -.003em; color: var(--t-5); }
+.cm-guards ul { display: grid; gap: 4px; margin: 12px 0 0; }
+.cm-g { display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 11px; align-content: start; width: 100%; padding: 8px 10px 9px; border: 1px solid transparent; border-radius: 12px; text-align: left; transition: border-color .2s ease, background .2s ease, opacity .25s ease; -webkit-tap-highlight-color: transparent; }
+.cm-g-i { grid-row: 1 / span 2; width: 16px; height: 16px; margin-top: 1px; color: var(--t-2); }
+.cm-g-n { min-width: 0; font: 500 13.5px/1.35 var(--sans); letter-spacing: -.008em; color: var(--t-1); }
+.cm-g-t { min-width: 0; margin-top: 2px; font: 400 12.5px/1.42 var(--sans); letter-spacing: -.003em; color: var(--t-3); text-wrap: pretty; transition: color .2s ease; }
+.cm-g.is-planned { border-style: dashed; border-color: rgb(255 255 255 / .2); }
+.cm-g.is-planned .cm-g-i path:first-child { stroke-dasharray: 3.2 2.8; }
+.cm-g.is-planned .cm-g-i path + path { display: none; }
+.cm-when { display: inline-block; margin-left: 8px; padding: 2px 6px 1px; border: 1px solid rgb(255 255 255 / .16); border-radius: 5px; font: 500 9.5px/1.4 var(--mono); font-style: normal; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; vertical-align: 1px; color: var(--t-3); }
+.cm-when.is-warn { border-color: color-mix(in srgb, var(--c-warn) 55%, transparent); color: var(--c-warn); }
+button.cm-g:hover { border-color: rgb(255 255 255 / .3); background: #0E0F12; }
+button.cm-g.is-on { border-color: #fff; background: #17181C; }
+button.cm-g.is-on .cm-g-t { color: var(--t-2); }
+button.cm-g.is-dim { opacity: .34; }
+.cm-g:focus-visible, .cm-tile:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* one line for each protection, when the left cell would ask too much of the tiles: what it does goes to a small box, and is
+   still read aloud */
+.cm-map.is-compact .cm-guards ul { gap: 2px; }
+.cm-map.is-compact .cm-g { position: relative; padding-block: 5px; }
+.cm-map.is-compact .cm-g-i { grid-row: 1; }
+.cm-map.is-compact .cm-g-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- the frame of the place, as the diagrams of section 02 draw it: as tall as its cell, its rows sharing the height ---------- */
+.cm-frame { --tone: #9A9B9D; display: flex; flex: 1 0 auto; flex-direction: column; padding: 14px; border: 1px solid color-mix(in srgb, var(--tone) 58%, transparent); border-radius: 16px; }
+.cm-frame.is-plain { --tone: var(--t-3); border-color: rgb(255 255 255 / .2); }
+.cm-frame-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; min-height: 17px; margin-bottom: 14px; }
+.cm-frame-t { display: flex; align-items: center; gap: 8px; margin: 0; font: 500 11px/1 var(--mono); letter-spacing: .04em; color: var(--tone); }
+.cm-map .cm-frame-t svg { flex: none; width: 17px; height: 17px; border-radius: 3px; }
+.cm-grid { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 10px; }
+.cm-frame > .cm-grid { flex: 1 0 auto; }
+.cm-grid > li { min-width: 0; }
+.cm-out { margin-top: 18px; padding: 0 15px; }
+.cm-out > .cm-k { margin-bottom: 12px; }
+/* the left cell is the taller one even so: the frame is as tall as its tiles ask, and stands at the top */
+.cm-map.is-short .cm-frame, .cm-map.is-short .cm-frame > .cm-grid { flex: none; }
+.cm-map.is-short .cm-frame > .cm-grid { grid-auto-rows: var(--row, var(--h, 1fr)); }
+/* while the script measures what each cell holds by itself */
+.cm-map.is-natural .cm-rail, .cm-map.is-natural .cm-side { align-self: start; }
+.cm-map.is-natural .cm-frame, .cm-map.is-natural .cm-frame > .cm-grid { flex: none; }
+
+/* ---------- a tile: what is paid for stands out, what costs nothing is quiet ---------- */
+.cm-tile { position: relative; display: flex; flex-direction: column; align-items: stretch; width: 100%; height: 100%; min-height: 160px; padding: 13px 13px 12px; border: 1px solid rgb(255 255 255 / .1); border-radius: 12px; background: #0A0B0D; text-align: left; color: var(--t-1); transition: border-color .2s ease, background .2s ease, opacity .25s ease; -webkit-tap-highlight-color: transparent; }
+.cm-tile.is-paid { border-color: rgb(255 255 255 / .28); background: #121317; }
+button.cm-tile:hover { border-color: rgb(255 255 255 / .55); }
+.cm-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.cm-ic { flex: none; width: 40px; height: 40px; }
+.cm-ic:not(.is-svc) { display: grid; place-items: center; border-radius: 9px; background: rgb(255 255 255 / .07); }
+.cm-ic:not(.is-svc) svg { width: 20px; height: 20px; }
+.cm-tag { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border: 1px solid rgb(255 255 255 / .16); border-radius: 99px; font: 500 11px/1 var(--mono); letter-spacing: -.01em; white-space: nowrap; color: var(--t-3); }
+.cm-tag.is-paid { border-color: var(--paper); background: var(--paper); font-size: 12px; font-weight: 600; color: var(--paper-ink); }
+.cm-name, .cm-sub { overflow-wrap: anywhere; }      /* never cut: the row of tiles grows with the words */
+.cm-name { flex: none; margin-top: 12px; font: 500 14px/1.25 var(--sans); letter-spacing: -.012em; }
+.cm-sub { flex: none; margin-top: 3px; font: 400 12px/1.36 var(--sans); letter-spacing: -.003em; color: var(--t-3); }
+.cm-tile:not(.is-paid) .cm-name { color: var(--t-2); }
+.cm-end { display: grid; gap: 9px; margin-top: auto; padding-top: 11px; }
+.cm-share { display: flex; align-items: center; gap: 9px; }
+.cm-track { flex: 1; height: 3px; overflow: hidden; border-radius: 3px; background: rgb(255 255 255 / .11); }
+.cm-track i { display: block; min-width: 3px; height: 100%; border-radius: 3px; transform-origin: 0 50%; }
+.cm-share b { min-width: 3.4ch; font: 500 11px/1 var(--mono); text-align: right; color: var(--t-2); }
+.cm-marks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 15px; }
+.cm-marks em { max-width: 100%; margin-left: 3px; font: 500 11.5px/1.2 var(--sans); font-style: normal; letter-spacing: -.003em; color: var(--c-warn); }
+
+/* ---------- the mark of a protection: a filled shield is active, a dashed one is planned ---------- */
+.cm-m { display: block; flex: none; width: 15px; height: 15px; color: #8B8D92; transition: color .2s ease; }
+.cm-m svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cm-m path:first-child { fill: currentColor; }
+.cm-m path + path { stroke: #0E0F12; stroke-width: 2.4; }
+.cm-m.is-planned path:first-child { fill: none; stroke-width: 2; stroke-dasharray: 3.6 2.9; }
+.cm-m.is-planned path + path { display: none; }
+.cm-m.is-warn { color: var(--c-warn); }
+.cm-m.is-hot { color: #fff; }
+.cm-m.is-warn.is-hot { color: var(--c-warn); }
+
+/* ---------- at the head of the frame, what the marks say ---------- */
+.cm-legend { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 18px; margin: 0 2px 0 auto; font: 400 12px/1.3 var(--sans); letter-spacing: -.003em; color: var(--t-3); }
+.cm-legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.cm-legend .cm-m { width: 13px; height: 13px; }
+
+/* ---------- what is lit ---------- */
+.cm-lit button.cm-tile:not(.is-on) { opacity: .3; }
+.cm-lit button.cm-tile.is-on { border-color: rgb(255 255 255 / .62); }
+.cm-lit button.cm-tile.is-at { border-color: #fff; background: #17181C; }
+.cm-tip { position: absolute; z-index: 30; left: 0; top: 0; width: min(280px, 100%); padding: 14px 16px 15px; border: 1px solid rgb(255 255 255 / .22); border-radius: 12px; background: #17181C; box-shadow: 0 16px 44px rgb(0 0 0 / .6); text-align: left; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .18s ease, visibility 0s linear .18s; }
+.cm-tip.is-on { opacity: 1; visibility: visible; transition: opacity .18s ease; }
+.cm-tip-k { margin: 0 0 6px; font: 500 10.5px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--t-3); }
+.cm-tip-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; font: 500 15.5px/1.3 var(--sans); letter-spacing: -.018em; color: var(--t-1); }
+.cm-tip-h span { min-width: 0; }
+.cm-tip-h b { flex: none; font: 500 12px/1 var(--mono); letter-spacing: -.01em; color: var(--t-2); }
+.cm-tip dl { display: grid; gap: 9px; margin: 11px 0 0; padding-top: 11px; border-top: 1px solid var(--hair); }
+.cm-tip dt { font: 500 10px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--t-3); }
+.cm-tip dd { margin: 2px 0 0; font: 400 13px/1.42 var(--sans); letter-spacing: -.003em; color: var(--t-1); text-wrap: pretty; }
+.cm-tip-w { margin: 11px 0 0; padding-top: 10px; border-top: 1px solid var(--hair); font: 500 12.5px/1.4 var(--sans); color: var(--c-warn); }
+.cm-tip-t { margin: 8px 0 0; font: 400 13.5px/1.45 var(--sans); letter-spacing: -.003em; color: var(--t-2); text-wrap: pretty; }
+
+/* ---------- it comes once: the tiles one after another, then the tags settle and the bars grow ---------- */
+@keyframes cm-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes cm-tag { from { opacity: 0; transform: scale(.72); } }
+@keyframes cm-grow { from { transform: scaleX(0); } }
+.cm-map.is-waiting .cm-grid > li, .cm-bill.is-waiting .cm-fill { visibility: hidden; }
+.cm-map.is-run .cm-grid > li { animation: cm-in .45s var(--ease) calc(var(--i) * 40ms) backwards; }
+.cm-map.is-run .cm-tag { animation: cm-tag .42s cubic-bezier(.34, 1.4, .5, 1) calc(var(--i) * 40ms + .28s) backwards; }
+.cm-map.is-run .cm-track i { animation: cm-grow .7s var(--ease) calc(var(--i) * 40ms + .5s) backwards; }
+.cm-bill.is-run .cm-fill { animation: cm-grow .9s var(--ease) backwards; }
+@media (prefers-reduced-motion: reduce) { .cm-map * { transition: none !important; animation: none !important; } }
+html.still .cm-map * { transition: none !important; animation: none !important; }
+
+/* ---------- narrower: the two cells one over the other, the bill first; on a phone, the tiles two by two ---------- */
+@container sec (max-width: 859.98px) {
+  .cm-panel { grid-template-columns: minmax(0, 1fr); }
+  .cm-rail { border-right: 0; border-bottom: 1px solid var(--hair); }
+}
+@container sec (min-width: 600px) and (max-width: 859.98px) {
+  .cm-rail { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); column-gap: 36px; align-items: start; }
+  .cm-guards { margin: 0; padding: 0; border: 0; }
+}
+@container sec (max-width: 639.98px) {
+  .cm-panel, .cd-panel { --in: 18px; }
+  .cm-side { padding: var(--top) 10px; }
+  .cm-frame { padding: 12px 8px 8px; }
+  .cm-frame-h { padding: 0 3px; }
+  .cm-legend { justify-content: flex-start; margin: 0; }
+  .cm-grid { grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); grid-auto-rows: auto; gap: 8px; }   /* two by two, each row as low as its words */
+  .cm-tile { min-height: 132px; padding: 11px 10px; }
+  .cm-top { gap: 6px; }                                   /* the longest usual price, «< US$ 0,01», stays beside the icon */
+  .cm-ic { width: 36px; height: 36px; }
+  .cm-tag { padding: 0 6px; }
+  .cm-tag.is-paid { font-size: 11.5px; }
+  .cm-out { padding: 0 9px; }
+  .cm-marks em { margin-left: 0; }
+}
+/* the narrowest phones: less room around, so a tile keeps the width its words need */
+@container sec (max-width: 359.98px) {
+  .cm-side { padding-inline: 6px; }
+  .cm-frame { padding: 10px 5px 5px; }
+  .cm-grid { gap: 6px; }
+  .cm-tile { padding: 9px; }
+  .cm-tag { padding: 0 6px; font-size: 10.5px; }
+  .cm-tag.is-paid { font-size: 11px; }
+  .cm-out { padding: 0 6px; }
+}
+
+/* =================================================== 03.02: the dial =================================================== */
+/* one panel in three bands: the stops, the reading and the foot */
+.cd-panel { --r: 9px; --rh: 46px; --move: .7s cubic-bezier(.33, 1, .68, 1); position: relative; }
+.cd-panel.is-still, .cd-panel.is-still * { transition: none !important; }
+.cd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* the label of a part of the reading */
+.cd-k { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0; font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--t-3); }
+
+/* ---------- the stops ---------- */
+.cd-stops { padding: 20px var(--in) 14px; border-bottom: 1px solid var(--hair); }
+.cd-hint { margin: 0 0 14px; font: 400 12px/1 var(--sans); letter-spacing: -.003em; color: var(--t-5); }
+.cd-slider { position: relative; }
+/* the track: a thin line, a mark for each stop and the knob on the chosen one. It runs from the first stop to the last */
+.cd-track { position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: calc(var(--r) * 2); pointer-events: none; }
+.cd-line, .cd-done { position: absolute; left: var(--r); top: calc(var(--r) - 1px); height: 2px; border-radius: 2px; }
+.cd-line { right: var(--r); background: rgb(255 255 255 / .12); }
+.cd-done { width: calc((100% - var(--r) * 2) * var(--at, 0) / (var(--n) - 1)); background: rgb(247 248 248 / .56); transition: width var(--move); }
+.cd-dot, .cd-knob { position: absolute; top: var(--r); left: calc(var(--r) + (100% - var(--r) * 2) * var(--i) / (var(--n) - 1)); border-radius: 50%; transform: translate(-50%, -50%); }
+.cd-dot { width: 8px; height: 8px; background: #3A3C41; box-shadow: 0 0 0 4px var(--bg); transition: background .25s ease; }
+.cd-knob { --i: var(--at, 0); width: calc(var(--r) * 2); height: calc(var(--r) * 2); border: 5px solid var(--paper); background: var(--bg); box-shadow: 0 0 0 4px var(--bg); transition: left var(--move); }
+.cd-opts { display: grid; }
+.cd-stop { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: calc(var(--r) * 2 + 13px) 8px 0; text-align: center; -webkit-tap-highlight-color: transparent; }
+.cd-stop:first-child { align-items: flex-start; padding-left: 0; text-align: left; }
+.cd-stop:last-child { align-items: flex-end; padding-right: 0; text-align: right; }
+.cd-stop:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 4px; }
+.cd-stop-n { max-width: 100%; margin: 0; font: 500 14.5px/1.3 var(--sans); letter-spacing: -.012em; color: var(--t-2); text-wrap: balance; transition: color .25s ease; }
+.cd-stop-t { max-width: 100%; margin: 3px 0 0; font: 400 12.5px/1.4 var(--sans); letter-spacing: -.003em; color: var(--t-3); text-wrap: balance; }
+.cd-stop:is(:hover, .is-on) .cd-stop-n { color: var(--t-1); }
+.cd-slider:has(.cd-stop:nth-child(1):hover) .cd-dot:nth-of-type(3), .cd-slider:has(.cd-stop:nth-child(2):hover) .cd-dot:nth-of-type(4),
+.cd-slider:has(.cd-stop:nth-child(3):hover) .cd-dot:nth-of-type(5), .cd-slider:has(.cd-stop:nth-child(4):hover) .cd-dot:nth-of-type(6),
+.cd-slider:has(.cd-stop:nth-child(5):hover) .cd-dot:nth-of-type(7) { background: var(--t-1); }
+/* the clock of the chosen stop: a thin line under it that fills while its time runs. Its room is always there */
+.cd-time { position: relative; width: 72px; height: 2px; margin-top: auto; overflow: hidden; border-radius: 2px; top: 10px; margin-bottom: 8px; visibility: hidden; background: rgb(255 255 255 / .1); }
+.cd-time i { position: absolute; inset: 0; border-radius: 2px; background: rgb(255 255 255 / .62); transform-origin: 0 50%; transform: scaleX(0); }
+.cd-panel.is-auto .cd-stop.is-on .cd-time { visibility: visible; }
+.cd-panel.is-auto .cd-stop.is-on .cd-time i { animation: cd-turn var(--turn, 6s) linear forwards; }
+.cd-panel.is-auto:is(:hover, :has(:focus-visible), .is-away, .is-waiting) .cd-stop.is-on .cd-time i { animation-play-state: paused; }
+@keyframes cd-turn { to { transform: scaleX(1); } }
+@keyframes cd-in { from { opacity: 0; } }
+
+/* ---------- the reading: the bill on the left, where it comes from on the right ---------- */
+/* The two columns share their two rows, so what stands at the foot of each is on the same line: the bar on one side and the
+   icons of what costs nothing on the other are centred on each other. --under is the room over and under the bar, where the
+   names of the warning and of the ceiling stand */
+.cd-read { --under: 24px; --foot: 16px; display: grid; grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); grid-template-rows: 1fr auto; }
+.cd-sum, .cd-from { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; grid-row: 1 / span 2; min-width: 0; padding: var(--top) var(--in) var(--foot); }
+.cd-top { display: flex; flex-direction: column; min-width: 0; }
+.cd-sum .cd-top { padding-bottom: 28px; }
+.cd-from { border-left: 1px solid var(--hair); }
+.cd-total { display: flex; flex-wrap: wrap; align-items: baseline; margin: 22px 0 0; font: 500 clamp(52px, 4.6cqw, 64px)/1 var(--mono); letter-spacing: -.055em; color: var(--t-1); white-space: nowrap; }
+/* in a monospaced face the comma takes a whole cell: it is drawn closer to its figures, in the totals of both layers */
+.cm-n i, .cd-v i { display: inline-block; margin: 0 -.13em; font-style: normal; }
+.cd-u { margin-right: .24em; font-size: .36em; font-weight: 400; letter-spacing: -.02em; color: var(--t-3); }
+.cd-per { margin-left: 14px; font: 400 14px/1 var(--sans); letter-spacing: -.003em; color: var(--t-3); }
+.cd-states { display: grid; justify-items: start; margin-top: 18px; }
+.cd-state { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 8px; min-height: 26px; margin: 0; padding: 3px 11px 3px 10px; border: 1px solid var(--hair-2); border-radius: 99px; font: 500 12.5px/1.3 var(--sans); letter-spacing: -.003em; color: var(--t-2); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear .3s; }
+.cd-state i { flex: none; width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; }
+.cd-state.is-warn { border-color: rgb(226 168 75 / .4); background: rgb(226 168 75 / .07); color: var(--c-warn); }
+.cd-state.is-over { border-color: rgb(229 116 123 / .42); background: rgb(229 116 123 / .08); color: var(--c-over); }
+.cd-state:is(.is-warn, .is-over) i { background: currentColor; box-shadow: none; }
+.cd-state.is-on { opacity: 1; visibility: visible; transition: opacity .3s ease .12s; }
+
+/* ---------- the bar: the items side by side on a scale that holds the limit; the warning is named over it, the limit under it ---------- */
+.cd-gauge { position: relative; align-self: center; padding: var(--under) 0; }
+.cd-bar { position: relative; height: 14px; }
+.cd-segs { position: absolute; inset: 0; overflow: hidden; border-radius: 4px; background: rgb(255 255 255 / .065); }
+.cd-seg { position: absolute; top: 0; bottom: 0; left: calc(var(--x, 0) * 100%); width: max(0px, calc(var(--w, 0) * 100% - 1px)); background: var(--c); transition: left var(--move), width var(--move), opacity .25s ease; }
+.cd-seg.is-end { border-radius: 0 4px 4px 0; }
+/* the part past the limit is hatched and underlined */
+.cd-over { position: absolute; top: 0; bottom: 0; left: calc(var(--x, 0) * 100%); width: calc(var(--w, 0) * 100%); border-radius: 0 4px 4px 0; background: repeating-linear-gradient(135deg, transparent 0 4px, rgb(7 8 10 / .5) 4px 7px); pointer-events: none; transition: left var(--move), width var(--move); }
+.cd-over::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--c-over); }
+.cd-tick { position: absolute; left: calc(var(--p, 0) * 100%); width: 0; pointer-events: none; transition: left var(--move); }
+.cd-tick-a { top: -10px; bottom: -3px; border-left: 1px dashed rgb(247 248 248 / .72); }
+.cd-tick-l { top: -3px; bottom: -10px; margin-left: -1px; border-left: 2px solid var(--t-1); box-shadow: -1px 0 0 var(--bg), 1px 0 0 var(--bg); }
+/* a name stays over its tick and inside the bar, wherever the tick goes */
+.cd-lab { position: absolute; left: calc(var(--p, 0) * 100%); transform: translateX(calc(var(--p, 0) * -100%)); font: 400 11px/1 var(--mono); letter-spacing: .01em; white-space: nowrap; color: var(--t-3); transition: left var(--move), transform var(--move), color .3s ease; }
+.cd-lab-a { top: calc(var(--under) - 23px); }
+.cd-lab-l { bottom: 0; color: var(--t-2); }
+.cd-lab-l.has-note { text-decoration: underline dotted rgb(247 248 248 / .3); text-underline-offset: 3px; cursor: help; }
+.cd-lab-l:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 2px; }
+.cd-panel[data-level=warn] .cd-lab-a { color: var(--c-warn); }
+.cd-panel[data-level=over] .cd-lab-l { color: var(--c-over); }
+
+/* ---------- where it comes from: the items that pay, always in the order of the data ---------- */
+.cd-list { display: grid; margin-top: 10px; }
+.cd-list > * { grid-area: 1 / 1; }
+.cd-rows { align-self: start; min-height: calc(var(--most) * var(--rh)); margin: 0; padding: 0; }
+.cd-none { align-self: center; margin: 0; font: 400 14px/1.4 var(--sans); color: var(--t-3); opacity: 0; visibility: hidden; transition: opacity .3s ease; }
+.cd-none.is-on { opacity: 1; visibility: visible; }
+.cd-row { display: grid; grid-template-rows: 1fr; min-width: 0; transition: grid-template-rows .5s cubic-bezier(.33, 1, .68, 1), opacity .3s ease .15s, visibility 0s; -webkit-tap-highlight-color: transparent; }
+.cd-row.is-off { grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .5s cubic-bezier(.33, 1, .68, 1), opacity .2s ease, visibility 0s linear .5s; }
+.cd-row:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: 6px; }
+.cd-clip { min-height: 0; overflow: hidden; }
+/* names are never cut: they wrap, and the script gives every row the height of the tallest one */
+.cd-item { display: grid; grid-template-columns: 3px 26px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; min-height: var(--rh); padding-block: 3px; border-bottom: 1px solid var(--hair); }
+.cd-panel.is-measuring .cd-item { height: auto; }
+.cd-sw { width: 3px; height: 26px; border-radius: 2px; background: var(--c); }
+.cd-ic { display: block; width: 26px; height: 26px; }
+.cd-ic.is-line, .cd-fic.is-line { padding: 5px; border-radius: 22%; background: rgb(255 255 255 / .08); color: var(--t-1); }
+.cd-who { display: grid; min-width: 0; }
+.cd-who b, .cd-who span { min-width: 0; overflow-wrap: anywhere; }
+.cd-who b { font: 500 13.5px/1.3 var(--sans); letter-spacing: -.008em; color: var(--t-1); }
+.cd-who span { font: 400 12px/1.35 var(--sans); letter-spacing: -.003em; color: var(--t-3); }
+.cd-val { min-width: var(--vw); font: 500 13.5px/1 var(--mono); letter-spacing: -.02em; text-align: right; color: var(--t-1); }
+/* what costs nothing here: one line at the foot of the column, with the icon of each */
+.cd-free { display: flex; align-items: center; align-self: center; gap: 14px; min-width: 0; transition: opacity .3s ease; }
+.cd-free.is-empty { opacity: 0; visibility: hidden; }
+.cd-free p { flex: none; margin: 0; font: 400 12.5px/1.3 var(--sans); letter-spacing: -.003em; color: var(--t-3); }
+.cd-free ul { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; min-width: 0; margin: 0; padding: 0; }
+.cd-fi { width: 27px; height: 20px; overflow: hidden; transition: width .5s cubic-bezier(.33, 1, .68, 1), opacity .3s ease .15s, visibility 0s; -webkit-tap-highlight-color: transparent; }
+.cd-fi.is-off { width: 0; opacity: 0; visibility: hidden; transition: width .5s cubic-bezier(.33, 1, .68, 1), opacity .2s ease, visibility 0s linear .5s; }
+.cd-fi:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: 5px; }
+.cd-fic { display: block; width: 20px; height: 20px; opacity: .78; transition: opacity .2s ease; }
+.cd-fic.is-line { padding: 3px; }
+.cd-fi:is(:hover, .is-lit) .cd-fic { opacity: 1; }
+/* every item pays in every stop: there is no such line, and the list goes down to where the bar ends, its rows sharing the room */
+.cd-read.is-full .cd-gauge { align-self: end; }
+.cd-read.is-full .cd-from .cd-top { grid-row: 1 / span 2; margin-bottom: var(--under); }
+.cd-read.is-full .cd-list { flex: 1; }
+.cd-read.is-full .cd-rows { display: flex; flex-direction: column; align-self: stretch; }
+.cd-read.is-full .cd-row { flex: 1 0 auto; }
+.cd-read.is-full .cd-item { height: 100%; min-height: var(--rh); }
+/* a long list: one line for each, and then two columns, so the panel keeps its height */
+.cd-panel:is([data-dense=compact], [data-dense=two]) { --rh: 32px; }
+.cd-panel:is([data-dense=compact], [data-dense=two]) .cd-item { grid-template-columns: 3px 20px minmax(0, 1fr) auto; column-gap: 10px; }
+.cd-panel:is([data-dense=compact], [data-dense=two]) .cd-ic { width: 20px; height: 20px; }
+.cd-panel:is([data-dense=compact], [data-dense=two]) .cd-ic.is-line { padding: 3px; }
+.cd-panel:is([data-dense=compact], [data-dense=two]) .cd-sw { height: 18px; }
+.cd-panel[data-dense=compact] .cd-who { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+.cd-panel[data-dense=two] .cd-who span { display: none; }
+.cd-panel[data-dense=two] .cd-who b { font-size: 12.5px; line-height: 1.16; }
+/* in two columns there is room for one line: where a name repeats, the line that tells the two apart is the one kept */
+.cd-panel[data-dense=two] .cd-row.is-twin .cd-who b { display: none; }
+.cd-panel[data-dense=two] .cd-row.is-twin .cd-who span { display: block; font: 500 12.5px/1.16 var(--sans); color: var(--t-1); }
+@container sec (min-width: 820px) {
+  .cd-panel[data-dense=two] :is(.cd-read, .cd-foot) { grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); }      /* two columns of rows ask for more of the width */
+  .cd-panel[data-dense=two] .cd-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--half), var(--rh)); grid-auto-flow: column; column-gap: 18px; min-height: 0; }
+  .cd-panel[data-dense=two] .cd-read.is-full .cd-rows { grid-template-rows: repeat(var(--half), minmax(var(--rh), 1fr)); }
+  .cd-panel[data-dense=two] .cd-row { grid-template-rows: 1fr; animation: cd-in .35s ease; }
+  .cd-panel[data-dense=two] .cd-row.is-off { display: none; }      /* what does not pay here leaves no hole: the next ones move up */
+  .cd-panel[data-dense=two].is-measuring .cd-row.is-off { display: grid; }
+}
+/* what is under the pointer is lit, in the list and in the bar; the others step back */
+.cd-panel.has-lit .cd-seg:not(.is-lit) { opacity: .24; }
+.cd-panel.has-lit .cd-row:not(.is-lit, .is-off) { opacity: .4; transition-delay: 0s; }
+.cd-panel.has-lit .cd-fi:not(.is-lit, .is-off) { opacity: .4; transition-delay: 0s; }
+
+/* ---------- the foot: what the stop means, and what protects the bill ---------- */
+.cd-foot { display: grid; grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); border-top: 1px solid var(--hair); }
+.cd-notes { display: grid; align-items: center; align-content: center; padding: 18px var(--in); }
+.cd-note { grid-area: 1 / 1; max-width: 62ch; margin: 0; font: 400 15px/1.5 var(--sans); letter-spacing: -.005em; color: var(--t-1); text-wrap: balance; opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s; }
+.cd-note.is-on { opacity: 1; visibility: visible; transition: opacity .4s ease .2s; }
+.cd-guards { display: flex; flex-wrap: wrap; align-content: center; gap: 8px; margin: 0; padding: 16px var(--in); border-left: 1px solid var(--hair); }
+.cd-guards li { display: flex; min-width: 0; }
+.cd-guard { position: relative; display: inline-flex; align-items: center; gap: 7px; max-width: 100%; min-height: 30px; padding: 5px 11px 5px 9px; border: 1px solid rgb(255 255 255 / .14); border-radius: 8px; font: 500 12.5px/1.3 var(--sans); letter-spacing: -.005em; color: var(--t-3); transition: border-color .3s ease, background .3s ease, color .3s ease; -webkit-tap-highlight-color: transparent; }
+.cd-gname { min-width: 0; }
+.cd-shield { flex: none; width: 14px; height: 14px; }
+.cd-guard.is-planned { border-style: dashed; border-color: rgb(255 255 255 / .24); }
+.cd-guard:hover { color: var(--t-1); border-color: rgb(255 255 255 / .46); }
+.cd-guard.is-on { border-color: rgb(255 255 255 / .66); background: #17181C; color: var(--t-1); }
+.cd-guard:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* a protection the stop supposes is not there: struck through, in the colour of what passes the limit. Its tag sits on the
+   border, so the chip keeps its width and nothing moves from one stop to the next */
+.cd-guard.is-gone, .cd-guard.is-gone:hover { border-color: rgb(229 116 123 / .5); color: var(--c-over); }
+.cd-guard.is-gone .cd-gname { text-decoration: line-through 1px; }
+.cd-gone { position: absolute; top: -8px; right: 8px; padding: 2px 5px; border: 1px solid rgb(229 116 123 / .5); border-radius: 5px; background: var(--bg); font: 500 9.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; color: var(--c-over); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear .3s; }
+.cd-guard.is-gone .cd-gone { opacity: 1; visibility: visible; transition: opacity .3s ease; }
+
+/* ---------- the small box ---------- */
+.cd-tip { position: absolute; z-index: 30; left: 0; top: 0; width: min(300px, 100%); padding: 14px 16px 15px; border: 1px solid rgb(255 255 255 / .22); border-radius: 12px; background: #17181C; box-shadow: 0 16px 44px rgb(0 0 0 / .6); text-align: left; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .18s ease, visibility 0s linear .18s; }
+.cd-tip.is-on { opacity: 1; visibility: visible; transition: opacity .18s ease; }
+.cd-tip-k { margin: 0 0 7px; font: 500 10.5px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--t-3); }
+.cd-tip-h { margin: 0; font: 500 16px/1.25 var(--sans); letter-spacing: -.018em; color: var(--t-1); }
+.cd-tip-w { margin: 6px 0 0; font: 500 13.5px/1.45 var(--sans); letter-spacing: -.003em; color: var(--c-over); text-wrap: pretty; }
+.cd-tip-t { margin: 6px 0 0; font: 400 13.5px/1.45 var(--sans); letter-spacing: -.003em; color: var(--t-2); text-wrap: pretty; }
+.cd-tip-s { display: grid; gap: 5px; margin: 11px 0 0; padding-top: 10px; border-top: 1px solid var(--hair); }
+.cd-tip-s div { display: grid; grid-template-columns: 70px minmax(0, 1fr); column-gap: 8px; align-items: baseline; }
+.cd-tip-s dt { font: 500 10.5px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--t-3); }
+.cd-tip-s dd { margin: 0; font: 400 13px/1.4 var(--sans); letter-spacing: -.003em; color: var(--t-1); }
+
+/* ---------- a narrower window: one column ---------- */
+@container sec (max-width: 819.98px) {
+  .cd-read, .cd-foot { grid-template-columns: minmax(0, 1fr); }
+  .cd-read { grid-template-rows: none; }
+  .cd-sum, .cd-from { grid-template-rows: auto auto; grid-row: auto; }
+  .cd-from { border-left: 0; border-top: 1px solid var(--hair); }
+  .cd-read.is-full .cd-from .cd-top { grid-row: auto; margin-bottom: 0; }
+  .cd-guards { border-left: 0; padding-top: 0; }
+  .cd-notes { padding-bottom: 14px; }
+}
+/* a phone: the stops are a list, one under the other */
+@container sec (max-width: 639.98px) {
+  .cd-note { text-wrap: pretty; }
+  .cd-stops { padding: 16px 12px 12px; }
+  .cd-hint { margin: 0 0 10px 4px; }
+  .cd-track { display: none; }
+  .cd-opts { grid-template-columns: minmax(0, 1fr) !important; gap: 4px; }
+  .cd-stop, .cd-stop:first-child, .cd-stop:last-child { position: relative; align-items: flex-start; padding: 10px 14px 11px 42px; border: 1px solid transparent; border-radius: 10px; text-align: left; }
+  .cd-stop::before { content: ''; position: absolute; left: 14px; top: 12px; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgb(247 248 248 / .34); transition: box-shadow .25s ease; }
+  .cd-stop.is-on { border-color: rgb(255 255 255 / .16); background: #141518; }
+  .cd-stop.is-on::before { box-shadow: inset 0 0 0 4.5px var(--paper); }
+  .cd-time { position: absolute; left: 42px; right: 14px; top: auto; bottom: 3px; width: auto; margin: 0; }
+  .cd-total { margin-top: 18px; font-size: 48px; }
+  .cd-free { align-items: flex-start; align-self: start; padding: 12px 0 6px; }
+  .cd-free p { line-height: 20px; }
+}
+
+/* ================================================== the presentation ================================================== */
+/* larger, for the back of the room. Both panels have the same edges; the dial has one height, whatever the stop */
+.s-cost { padding: 96px 70px 78px; }
+.s-cost .kicker { flex: none; margin: 10px 0 0; }
+
+.s-map .cm-map { flex: none; margin-top: 18px; }
+.s-map .cm-panel { --in: 30px; --top: 18px; height: 652px; grid-template-columns: 430px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.s-map .cm-rail { min-height: 0; }
+.s-map .cm-rail > * { zoom: var(--z, 1); }
+.s-map .cm-side { min-height: 0; }
+.s-map .cm-k { font-size: 12.5px; }
+.s-map .cm-total { margin-top: 16px; font-size: 64px; }
+.s-map .cm-basis { margin-top: 10px; font-size: 18px; }
+.s-map .cm-limit { margin-top: 22px; }
+.s-map .cm-meter { height: 5px; }
+.s-map .cm-tick { height: 11px; }
+.s-map .cm-limit p { font-size: 16px; }
+.s-map .cm-guards { margin-top: 20px; padding-top: 18px; }
+.s-map .cm-guards ul { gap: 2px; margin-top: 10px; }
+.s-map .cm-g { grid-template-columns: 19px minmax(0, 1fr); column-gap: 13px; padding: 5px 10px 6px; }
+.s-map .cm-g-i { width: 19px; height: 19px; }
+.s-map .cm-g-n { font-size: 17px; }
+.s-map .cm-g-t { font-size: 15px; line-height: 1.36; }
+.s-map .cm-when { font-size: 11px; }
+.s-map .cm-frame { padding: 16px; }
+.s-map .cm-frame-h { margin-bottom: 14px; }
+.s-map .cm-frame-t { font-size: 14px; }
+.s-map .cm-frame-t svg { width: 21px; height: 21px; }
+.s-map .cm-legend { font-size: 14px; gap: 6px 22px; }
+.s-map .cm-grid { grid-auto-rows: var(--h, 170px); align-content: start; gap: 10px; }
+.s-map .cm-out { margin-top: 12px; padding: 0 17px; }
+.s-map .cm-out > .cm-k { margin-bottom: 10px; }
+.s-map .cm-tile { min-height: 0; padding: 14px 15px 13px; border-radius: 14px; }
+.s-map .cm-ic { width: 46px; height: 46px; }
+.s-map .cm-ic:not(.is-svc) svg { width: 24px; height: 24px; }
+.s-map .cm-tag { height: 27px; padding: 0 11px; font-size: 13.5px; }
+.s-map .cm-tag.is-paid { font-size: 15px; }
+.s-map .cm-name { margin-top: 10px; font-size: 17.5px; line-height: 1.22; }
+.s-map .cm-sub { margin-top: 2px; font-size: 14.5px; line-height: 1.3; }
+.s-map .cm-share b { font-size: 13.5px; }
+.s-map .cm-track { height: 4px; }
+.s-map .cm-end { gap: 7px; padding-top: 6px; }
+.s-map .cm-marks { min-height: 18px; gap: 5px; }
+.s-map .cm-marks em { font-size: 14px; }
+.s-map .cm-m { width: 18px; height: 18px; }
+.s-map .cm-note { font-size: 14px; }
+.s-map .cm-map.is-snug .cm-top { gap: 6px; }
+.s-map .cm-map.is-snug .cm-ic { width: 40px; height: 40px; }
+.s-map .cm-map.is-snug .cm-tag { padding: 0 7px; font-size: 12px; }
+.s-map .cm-map.is-snug .cm-tag.is-paid { font-size: 13px; }
+.s-map .cm-legend .cm-m { width: 15px; height: 15px; }
+.s-map .cm-map:not(.cm-dense) .cm-lg-bare { display: none; }
+.s-map .cm-map.is-content .cm-grid { grid-auto-rows: max-content; }      /* while the script measures the tiles by themselves */
+.s-map .cm-tip { width: 356px; padding: 17px 19px 18px; }
+.s-map .cm-tip-k { font-size: 13px; }
+.s-map .cm-tip-h { font-size: 19px; }
+.s-map .cm-tip-t { font-size: 16px; }
+/* a left cell taller than the slide holds even with one line for each protection: everything in it gets smaller */
+.s-map .cm-panel.is-tight .cm-total { margin-top: 12px; font-size: 52px; }
+.s-map .cm-panel.is-tight .cm-basis { margin-top: 8px; font-size: 16px; }
+.s-map .cm-panel.is-tight .cm-limit { margin-top: 16px; }
+.s-map .cm-panel.is-tight .cm-guards { margin-top: 14px; padding-top: 12px; }
+.s-map .cm-panel.is-tight .cm-guards ul { margin-top: 6px; }
+.s-map .cm-panel.is-tight .cm-g { padding-block: 4px; }
+.s-map .cm-panel.is-tight .cm-g-n { font-size: 15px; }
+
+/* many items on a slide: the tile lies down, with the icon beside its name, then the price with the shields, and the bar with its
+   share. When that does not fit, the script takes the shields to a line of their own («stack»), drops the second name
+   («slim») and makes the type smaller («tiny») */
+.s-map .cm-dense .cm-tile { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-content: center; column-gap: 8px; padding: 6px 10px; }
+.s-map .cm-dense :is(.cm-top, .cm-end) { display: contents; }
+.s-map .cm-dense .cm-ic { grid-area: 1 / 1; align-self: center; width: 28px; height: 28px; }
+.s-map .cm-dense .cm-ic:not(.is-svc) svg { width: 16px; height: 16px; }
+.s-map .cm-dense .cm-name { grid-area: 1 / 2 / 2 / -1; align-self: center; margin: 0; font-size: 15px; line-height: 1.16; overflow-wrap: break-word; }
+.s-map .cm-dense .cm-sub { grid-area: 2 / 1 / 3 / -1; margin: 3px 0 0; font-size: 12px; line-height: 1.22; }
+.s-map .cm-dense .cm-tag { grid-area: 3 / 1 / 4 / 3; justify-self: start; height: 22px; margin-top: 5px; padding: 0 8px; font-size: 12.5px; }
+.s-map .cm-dense .cm-marks { grid-area: 3 / 3; justify-self: end; align-self: center; flex-wrap: nowrap; min-height: 0; margin-top: 5px; gap: 3px; }
+.s-map .cm-dense .cm-marks em { display: none; }
+.s-map .cm-dense .cm-share { grid-area: 4 / 1 / 5 / -1; margin-top: 5px; gap: 7px; }
+.s-map .cm-dense .cm-share b { font-size: 12px; line-height: 1; }
+.s-map .cm-dense .cm-track { height: 3px; }
+.s-map .cm-dense .cm-m { width: 14px; height: 14px; }
+.s-map .cm-dense.cm-stack .cm-tag { grid-column: 1 / -1; }
+.s-map .cm-dense.cm-stack .cm-marks { grid-area: 4 / 1 / 5 / -1; justify-self: start; flex-wrap: wrap; }
+.s-map .cm-dense.cm-stack .cm-share { grid-area: 5 / 1 / 6 / -1; }
+.s-map .cm-slim .cm-sub { display: none; }
+.s-map .cm-slim .cm-tile.is-twin .cm-name { display: none; }      /* two names alike: the line that tells them apart stays */
+.s-map .cm-slim .cm-tile.is-twin .cm-sub { display: block; grid-area: 1 / 2 / 2 / -1; align-self: center; margin: 0; font-size: 13px; color: var(--t-1); }
+.s-map .cm-tiny .cm-name { font-size: 13px; }
+.s-map .cm-tiny .cm-tag { height: 20px; font-size: 11.5px; }
+
+.s-dial .cd-panel { --in: 48px; --r: 11px; --rh: 50px; flex: none; display: flex; flex-direction: column; height: 652px; margin-top: 18px; }
+.s-dial :is(.cd-stops, .cd-foot) { flex: none; }
+.s-dial .cd-stops { padding-top: 24px; padding-bottom: 6px; }
+.s-dial .cd-stop { padding-top: calc(var(--r) * 2 + 14px); padding-bottom: 12px; cursor: pointer; }
+.s-dial .cd-stop-n { font-size: 20px; }
+.s-dial .cd-stop-t { margin-top: 4px; font-size: 16px; }
+.s-dial .cd-time { display: none; }
+.s-dial .cd-read { --under: 32px; --foot: 18px; flex: 1; min-height: 0; }
+.s-dial .cd-read > * { min-height: 0; }
+.s-dial .cd-top > * { flex: none; }
+.s-dial .cd-k { font-size: 13px; }
+.s-dial .cd-total { margin-top: 30px; font-size: 92px; }
+.s-dial .cd-per { margin-left: 20px; font-size: 20px; }
+.s-dial .cd-states { margin-top: 24px; }
+.s-dial .cd-state { gap: 10px; min-height: 34px; padding: 4px 16px 4px 14px; font-size: 17px; }
+.s-dial .cd-state i { width: 9px; height: 9px; }
+.s-dial .cd-bar { height: 20px; }
+.s-dial .cd-lab { font-size: 14px; }
+.s-dial .cd-lab-a { top: calc(var(--under) - 26px); }
+.s-dial .cd-item { grid-template-columns: 3px 32px minmax(0, 1fr) auto; column-gap: 16px; }
+.s-dial .cd-ic { width: 32px; height: 32px; }
+.s-dial .cd-sw { height: 32px; }
+.s-dial .cd-who b { font-size: 17px; }
+.s-dial .cd-who span { font-size: 14.5px; }
+.s-dial .cd-val { font-size: 18px; }
+.s-dial .cd-none { font-size: 18px; }
+.s-dial .cd-free p { font-size: 16px; }
+.s-dial .cd-fi { width: 34px; height: 25px; }
+.s-dial .cd-fi.is-off { width: 0; }
+.s-dial .cd-fic { width: 25px; height: 25px; }
+.s-dial .cd-panel:is([data-dense=compact], [data-dense=two]) { --rh: 36px; }
+.s-dial .cd-panel:is([data-dense=compact], [data-dense=two]) .cd-item { grid-template-columns: 3px 24px minmax(0, 1fr) auto; column-gap: 12px; }
+.s-dial .cd-panel:is([data-dense=compact], [data-dense=two]) .cd-ic { width: 24px; height: 24px; }
+.s-dial .cd-panel:is([data-dense=compact], [data-dense=two]) .cd-sw { height: 22px; }
+.s-dial .cd-panel[data-dense=compact] .cd-who b { font-size: 16px; }
+.s-dial .cd-panel[data-dense=two] .cd-who b { font-size: 14.5px; }
+.s-dial .cd-panel[data-dense=two] .cd-row.is-twin .cd-who span { font-size: 14.5px; }
+.s-dial .cd-panel:is([data-dense=compact], [data-dense=two]) .cd-who span { font-size: 14px; }
+.s-dial .cd-panel:is([data-dense=compact], [data-dense=two]) .cd-val { font-size: 16px; }
+.s-dial .cd-notes { padding-block: 18px; }
+.s-dial .cd-note { font-size: 19px; }
+.s-dial .cd-guards { gap: 8px 10px; padding-block: 15px; }
+.s-dial .cd-guard { gap: 9px; min-height: 36px; padding: 5px 14px 5px 12px; border-radius: 10px; font-size: 15.5px; cursor: default; }
+.s-dial .cd-guard:not(.is-on, .is-gone):hover { border-color: rgb(255 255 255 / .14); color: var(--t-3); }
+.s-dial .cd-guard.is-planned:not(.is-on, .is-gone):hover { border-color: rgb(255 255 255 / .24); }
+.s-dial .cd-gone { top: -9px; right: 10px; font-size: 11px; }
+.s-dial .cd-shield { width: 17px; height: 17px; }
+.s-dial .cd-source { flex: none; font-size: 14px; }
+/* when the data is large (long names on the stops, many protections) every band gives a little */
+.s-dial .cd-panel.is-tight .cd-stops { padding-top: 18px; }
+.s-dial .cd-panel.is-tight .cd-stop-n { font-size: 18px; }
+.s-dial .cd-panel.is-tight .cd-stop-t { font-size: 14.5px; }
+.s-dial .cd-panel.is-tight .cd-read { --top: 18px; --under: 26px; --foot: 10px; }
+.s-dial .cd-panel.is-tight .cd-sum .cd-top { padding-bottom: 12px; }
+.s-dial .cd-panel.is-tight .cd-total { margin-top: 16px; font-size: 72px; }
+.s-dial .cd-panel.is-tight .cd-states { margin-top: 12px; }
+.s-dial .cd-panel.is-tight .cd-notes { padding-block: 12px; }
+.s-dial .cd-panel.is-tight .cd-note { font-size: 17.5px; }
+.s-dial .cd-panel.is-tight .cd-guards { gap: 7px 8px; padding-block: 12px; }
+.s-dial .cd-panel.is-tight .cd-guard { gap: 7px; min-height: 30px; padding: 3px 11px 3px 9px; border-radius: 8px; font-size: 14px; }
+.s-dial .cd-panel.is-tight .cd-shield { width: 15px; height: 15px; }
+
+html.still .cd-panel * { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .cd-panel * { transition: none !important; animation: none !important; } }

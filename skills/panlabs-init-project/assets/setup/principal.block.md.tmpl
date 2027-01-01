@@ -1,0 +1,39 @@
+## Repositórios
+
+Este é o repositório principal de `{{PROJECT}}`: guarda os documentos, as specs e os tickets.{{#OWN_CODE}} Guarda também o código da linha `.` da tabela.{{/OWN_CODE}} O {{#OWN_CODE}}resto do {{/OWN_CODE}}código mora nos repositórios abaixo, cada um numa pasta daqui, {{LINK_SENTENCE}}.
+
+{{REPO_TABLE}}
+
+Abra a sessão aqui e trabalhe dentro das pastas. Antes de mexer num repositório, leia o `AGENTS.md` e o `CODING_STANDARDS.md` dele.
+
+### Num clone novo
+
+```bash
+{{FRESH_CLONE}}
+```
+
+### Entre repositórios
+
+- **Issues, specs e tickets moram só aqui**, em `{{TRACKER}}`. De dentro de uma pasta de código, passe `--repo {{TRACKER}}` ao `gh`.
+- **Um ticket mexe num repositório só.** O contrato entre dois repositórios vai escrito na spec, antes dos tickets.
+- **Worktree se cria com `git`, a partir do repositório de código**, em `.worktrees/`: `git -C <pasta> worktree add ../.worktrees/<pasta>-<ticket> -b <branch> <branch da spec>`. O worktree feito pelo recurso do agente copia este repositório e traz as pastas de código vazias.
+- **Use caminho absoluto** ao mandar outro agente trabalhar numa pasta: cada comando dele começa de novo na pasta em que a sessão foi aberta, e um `cd` não vale para o comando seguinte.
+- **A ordem de entrega** é a da coluna «Depois de». Como uma entrega atravessa os repositórios: `docs/delivery.md`.
+- **O que o lugar fixa em todo repositório** (workflows, branches, quem abre o PR) está na seção «O que o lugar fixa» do `docs/brief.md`. Leia antes de mexer em pipeline, em branch ou em configuração de repositório.
+{{#INFRA_PART}}
+- **A infraestrutura deste repositório mora só em `{{INFRA_PART}}`**, com estado e passo de pipeline próprios. Código de aplicação não declara recurso de nuvem.
+{{/INFRA_PART}}
+
+## Agent skills
+
+### Issue tracker
+
+Issues e specs vivem nas GitHub Issues de `{{TRACKER}}`, via `gh`. Ver `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Os cinco papéis canônicos, sem aliases. Ver `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` e `docs/adr/` na raiz. Ver `docs/agents/domain.md`.

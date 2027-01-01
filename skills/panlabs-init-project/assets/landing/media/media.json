@@ -1,0 +1,6 @@
+{
+  "note": "Videos taken from the sites named in «from». They are third-party footage, kept here so the page can be rebuilt. loop: «seamless» was made to loop; «dip» was made to play once, so the kit fades it where it starts over. gain: how much the footage is brightened.",
+  "videos": [
+    { "id": "basedash", "from": "basedash.com", "loop": "seamless", "gain": 0.9 }
+  ]
+}

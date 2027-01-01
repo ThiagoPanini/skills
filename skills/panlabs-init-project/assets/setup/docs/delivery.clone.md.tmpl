@@ -1,0 +1,54 @@
+<!-- setup: clone -->
+# Protocolo de entrega
+
+Como uma spec atravessa os repositórios do projeto, com a sessão aberta neste, o principal. Os repositórios de código são clones comuns nas pastas daqui: o git deste repositório não os enxerga, e cada um segue o próprio fluxo.
+
+É a primeira versão, gravada pelo setup do projeto. A retro de cada spec a corrige e completa.
+
+## 1. A spec e os tickets
+
+- Uma spec é uma fatia de ponta a ponta. **Um ticket mexe num repositório só.**
+- O que dois repositórios combinam entre si (nomes, formatos, quem publica o quê) vai escrito na spec, antes dos tickets.
+- O último ticket de toda spec é a conferência no ar. Ele só se cumpre depois dos merges do passo 5: a entrega publicada e conferida no endereço de verdade.
+- Uma spec por vez: duas disputariam a mesma branch nos repositórios de código.
+
+## 2. A mesma branch em todos
+
+A spec #<n> usa o mesmo nome de branch em cada repositório que ela toca. O nome e a branch de onde o trabalho sai seguem a seção «O que o lugar fixa», do `docs/brief.md`. Sem regra do lugar, `spec-<n>`, a partir da branch principal:
+
+```bash
+git -C <pasta> switch -c spec-<n> <branch de onde o trabalho sai>
+```
+
+## 3. O worktree do ticket sai do repositório de código
+
+```bash
+git -C <pasta> worktree add ../.worktrees/<pasta>-<ticket> -b <pasta>-<ticket> spec-<n>
+```
+
+- **Não use o recurso de worktree do agente:** ele copia este repositório e não traz os clones.
+- **Quem implementa recebe** o ticket, o caminho absoluto do worktree e a ordem de ler ali o `AGENTS.md` e o `CODING_STANDARDS.md` antes de codar.
+- **Integre na branch da spec do repositório de código**, na ordem dos tickets, com o gate dele verde.
+
+## 4. A revisão é repositório por repositório
+
+O git daqui não mostra o código dos clones. Revise o diff de cada repositório contra a branch de onde ele saiu, com a spec ao lado:
+
+```bash
+git -C <pasta> diff <branch de onde o trabalho saiu>...spec-<n>
+```
+
+O que dois repositórios combinam entre si só aparece lendo os dois lados: confira cada item que a spec lista, nos dois diffs. Use um revisor que não escreveu o código.
+
+## 5. Um PR por repositório, na ordem de entrega
+
+- **A ordem** é a da coluna «Depois de», no `AGENTS.md`: entra primeiro o repositório que os outros esperam.
+- **No corpo de cada PR**, cite a spec e o ticket com o endereço completo: `{{TRACKER}}#<n>`.
+
+## 6. Fechar
+
+As issues moram neste repositório, e os PRs, nos outros: nada fecha sozinho. Depois do último ticket, feche os tickets e a spec daqui:
+
+```bash
+gh issue close <n> --repo {{TRACKER}} --comment "<o que entrou e em que repositório>"
+```

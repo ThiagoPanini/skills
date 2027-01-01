@@ -1,0 +1,59 @@
+/* ---------- sections: what every layer shares ---------- */
+:root {
+  --s-edge: clamp(24px, 5.6vw, 104px);      /* same left edge as the hero title in «cinema» */
+  --s-max: 1360px;
+  --hair: rgb(255 255 255 / .09);
+  --hair-2: rgb(255 255 255 / .17);
+  --t-1: #F7F8F8;
+  --t-2: rgb(247 248 248 / .66);
+  --t-3: rgb(247 248 248 / .48);
+  --t-4: rgb(247 248 248 / .28);
+  --t-5: rgb(247 248 248 / .38);             /* a hint of what can be clicked: small and almost not there, but read */
+  --paper: #F4F5F6;                          /* the one light surface: whatever is selected */
+  --paper-ink: #0A0B0D;
+}
+h2, h3, h4, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; }
+
+/* the top bar: a section that exists is a link; it lights while it is on screen */
+.secs a { display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; color: var(--mute); cursor: pointer; transition: color .35s var(--ease); }
+.secs a:hover, .secs a.on { color: var(--ink); }
+.secs a.on i { opacity: 1; }
+.secs a:focus-visible { outline: 2px solid #fff; outline-offset: 6px; border-radius: 3px; }
+
+/* once the hero is gone the bar lets less light through: a big white title passing under it would leave a stain in its blur */
+.over .top { -webkit-backdrop-filter: blur(20px) brightness(.3); backdrop-filter: blur(20px) brightness(.3); }
+
+.sections { position: relative; z-index: 1; background: var(--bg); container: sec / inline-size; }
+.sec { position: relative; padding: clamp(96px, 14vh, 168px) var(--s-edge) clamp(104px, 15vh, 190px); scroll-margin-top: calc(var(--top-h) - 1px); }
+/* between two sections the room is one, not the foot of one plus the head of the next */
+.sec:has(+ .sec) { padding-bottom: clamp(40px, 5.5vh, 64px); }
+.sec + .sec { padding-top: clamp(40px, 5.5vh, 64px); }
+.wrap { max-width: var(--s-max); margin: 0 auto; }
+
+/* ---------- the presentation: the cover is slide one; each layer is a slide ---------- */
+html[data-mode=cover] .stage { container-type: size; overflow: hidden; background: var(--bg); }
+.stage .top { position: absolute; }
+html[data-mode=cover] .secs { display: flex; }
+html[data-mode=cover] .top { grid-template-columns: 1fr auto 1fr; }
+html[data-mode=cover] .scene { position: absolute; inset: 0; transition: opacity .7s var(--ease), visibility 0s; }
+html[data-mode=cover] .scene.off { opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s linear .5s; }
+.slides { position: absolute; inset: 0; z-index: 3; pointer-events: none; container: sec / inline-size; }
+.deck-sec { display: contents; }
+.slide {
+  position: absolute; inset: 0; padding: 124px 90px 100px; display: flex; flex-direction: column;
+  opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s linear .4s;
+}
+.slide.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .6s var(--ease) .12s, visibility 0s; }
+
+.deckbar { z-index: 21; display: grid; grid-template-columns: 1fr auto 1fr; padding: 0 60px; }
+.deckbar kbd { margin-right: 6px; }
+.deckbar kbd.gap { margin-left: 22px; }
+.deckbar kbd + kbd { margin-left: -2px; margin-right: 10px; }
+.deck-steps { display: flex; gap: 6px; align-items: center; }
+.deck-steps i { width: 22px; height: 2px; border-radius: 2px; background: rgb(255 255 255 / .16); transition: background .4s var(--ease), width .4s var(--ease); cursor: pointer; }
+.deck-steps i.on { background: var(--ink); width: 34px; }
+.deck-count { justify-self: end; }
+/* on a projector the quietest greys vanish: slides use one step more */
+.slides { --t-2: rgb(247 248 248 / .72); --t-3: rgb(247 248 248 / .58); --t-4: rgb(247 248 248 / .36); }
