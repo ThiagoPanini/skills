@@ -1,0 +1,37 @@
+# Projeto de teste. Passado à mão para a versão 2 do formato em 2026-12-31.
+# A organização é inventada: o pedido não trouxe, e a versão 2 não aceita marcador.
+version: 2
+owner: empresa-exemplo
+umbrella: central-de-notas
+link: submodule
+create:
+  via: direct
+repos:
+  - name: central-de-notas-infra
+    path: infra
+    kind: infra
+    stack: Terraform
+    visibility: private
+    purpose: Cria na conta da empresa tudo o que a central usa, com os módulos do time de plataforma.
+    after: []
+  - name: central-de-notas-api
+    path: api
+    kind: app
+    stack: Python
+    visibility: private
+    purpose: A API de busca, pendências e CSV, dona das tabelas do banco.
+    after: [central-de-notas-infra]
+  - name: central-de-notas-leitor
+    path: leitor
+    kind: app
+    stack: Python
+    visibility: private
+    purpose: A função que lê o e-mail ou o arquivo enviado e grava a nota.
+    after: [central-de-notas-infra, central-de-notas-api]
+  - name: central-de-notas-web
+    path: web
+    kind: app
+    stack: React
+    visibility: private
+    purpose: A tela do financeiro para buscar, ver o que falta lançar, enviar XML e exportar o CSV.
+    after: [central-de-notas-infra, central-de-notas-api]

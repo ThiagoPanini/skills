@@ -1,0 +1,916 @@
+{
+  "name": "Central de Notas",
+  "summary": "A central que recebe o XML das notas fiscais dos fornecedores, deixa os dados pesquisáveis e mostra ao financeiro o que falta lançar.",
+  "updated": "2026-12-31",
+  "request": "Preciso de uma central para as notas fiscais dos fornecedores: o XML entra sozinho, os dados ficam pesquisáveis e o financeiro vê o que falta lançar. Na AWS da empresa, com os módulos do time de plataforma, por até US$ 150 por mês.",
+  "overview": {
+    "ai": {
+      "agent": "claude-code",
+      "model": "Claude Sonnet 5.6",
+      "says": "A Central de Notas tira o XML da caixa de entrada: cada nota chega, é lida sozinha e entra numa lista do que falta lançar, que o financeiro consulta em vez de abrir arquivo por arquivo."
+    },
+    "leads": {
+      "pains": "Hoje cada XML é baixado, aberto e digitado à mão, e uma nota pode sumir na caixa de entrada.",
+      "stack": "Uma tela em React, uma API e um leitor em Python, um banco PostgreSQL e tudo criado com Terraform.",
+      "challenges": "Trocar o endereço dos fornecedores, esperar quem é de fora e não perder nenhuma nota."
+    },
+    "pains": [
+      {
+        "name": "Tudo passa pela mão",
+        "text": "Alguém do financeiro baixa cada XML, abre e digita no ERP. São umas 6 mil notas por mês.",
+        "relief": "O XML entra sozinho e já chega lido. O financeiro consulta e exporta um CSV do que falta lançar."
+      },
+      {
+        "name": "A digitação sai errada",
+        "text": "Valores e CNPJ são copiados do arquivo à mão, e o erro vai parar no ERP.",
+        "relief": "Os campos saem do próprio XML, e o financeiro copia do CSV em vez de ler o arquivo."
+      },
+      {
+        "name": "Nota some na caixa",
+        "text": "Uma nota pode se perder na caixa de entrada, e a falta só aparece depois.",
+        "relief": "Todo arquivo que chega fica registrado, e a tela mostra o que ainda falta lançar."
+      }
+    ],
+    "stack": [
+      {
+        "group": "Tela",
+        "items": [
+          {
+            "name": "React",
+            "icon": "react",
+            "role": "A tela de busca, pendências e envio à mão."
+          },
+          {
+            "name": "TypeScript",
+            "icon": "typescript",
+            "role": "A linguagem da tela."
+          },
+          {
+            "name": "Cognito",
+            "icon": "amazonwebservices",
+            "role": "Usuário e senha das 12 pessoas do financeiro."
+          }
+        ]
+      },
+      {
+        "group": "Notas e API",
+        "items": [
+          {
+            "name": "SES",
+            "icon": "amazonwebservices",
+            "role": "Recebe o e-mail do fornecedor, em São Paulo."
+          },
+          {
+            "name": "Lambda",
+            "icon": "awslambda",
+            "role": "Lê cada arquivo que chega."
+          },
+          {
+            "name": "Python",
+            "icon": "python",
+            "role": "A linguagem da API e da função leitora."
+          },
+          {
+            "name": "FastAPI",
+            "icon": "fastapi",
+            "role": "Busca, pendências e CSV."
+          },
+          {
+            "name": "PostgreSQL",
+            "icon": "postgresql",
+            "role": "Guarda os dados de cada nota, para pesquisar."
+          }
+        ]
+      },
+      {
+        "group": "Infra e entrega",
+        "items": [
+          {
+            "name": "Terraform",
+            "icon": "terraform",
+            "role": "Cria tudo, com os módulos do time de plataforma."
+          },
+          {
+            "name": "Fargate",
+            "icon": "amazonwebservices",
+            "role": "Roda a API em contêiner, sempre ligada."
+          },
+          {
+            "name": "GitHub Actions",
+            "icon": "githubactions",
+            "role": "Testa no PR e publica no merge."
+          }
+        ]
+      }
+    ],
+    "challenges": [
+      {
+        "name": "Trocar o endereço de envio",
+        "level": 3,
+        "text": "Cada fornecedor precisa passar a mandar para a caixa nova, e nem todos mudam logo.",
+        "plan": "A TI encaminha a caixa antiga para a nova, e o financeiro avisa os fornecedores."
+      },
+      {
+        "name": "Depender da plataforma e da TI",
+        "level": 3,
+        "text": "Conta, VPC e registros DNS são de outros times, e nada recebe e-mail antes deles.",
+        "plan": "Pedir tudo na primeira semana e testar o leitor com arquivos postos à mão."
+      },
+      {
+        "name": "Nenhuma nota pode se perder",
+        "level": 2,
+        "text": "Um anexo fora do padrão ou uma falha na leitura não pode sumir em silêncio.",
+        "plan": "Todo arquivo é registrado antes da leitura; a falha vai para uma fila à parte e aparece na tela."
+      },
+      {
+        "name": "API sem saída para a internet",
+        "level": 2,
+        "text": "A API fica em rede privada: cada serviço que ela usa pede uma porta, paga por hora.",
+        "plan": "Três portas numa zona, o login conferido no balanceador, e provar isso no esqueleto."
+      }
+    ]
+  },
+  "architecture": {
+    "components": {
+      "logical": {
+        "lanes": [
+          {
+            "title": "Quem usa",
+            "blocks": [
+              {
+                "id": "supplier",
+                "name": "Fornecedor",
+                "icon": "person",
+                "role": "manda o XML",
+                "external": true,
+                "text": "Manda o XML da nota em anexo, por e-mail, para a caixa da central."
+              },
+              {
+                "id": "finance",
+                "name": "Financeiro",
+                "icon": "person",
+                "role": "12 pessoas",
+                "external": true,
+                "text": "Busca notas, vê o que falta lançar, marca e exporta."
+              }
+            ]
+          },
+          {
+            "frame": "group",
+            "title": "A central",
+            "lanes": [
+              {
+                "title": "Entrada",
+                "blocks": [
+                  {
+                    "id": "inbox",
+                    "name": "Caixa de entrada",
+                    "icon": "mail",
+                    "role": "e-mail e envio à mão",
+                    "text": "Recebe o e-mail do fornecedor e o XML enviado pela tela, e põe cada arquivo numa fila."
+                  },
+                  {
+                    "id": "screen",
+                    "name": "Tela",
+                    "icon": "page",
+                    "role": "busca e pendências",
+                    "text": "Mostra as notas, o que falta lançar e o que não pôde ser lido."
+                  },
+                  {
+                    "id": "login",
+                    "name": "Login",
+                    "icon": "account",
+                    "role": "usuário e senha",
+                    "text": "Guarda as contas do financeiro e diz quem está entrando."
+                  }
+                ]
+              },
+              {
+                "title": "Trabalho",
+                "blocks": [
+                  {
+                    "id": "reader",
+                    "name": "Leitor das notas",
+                    "icon": "function",
+                    "role": "lê cada arquivo",
+                    "text": "Registra o arquivo, lê o XML e grava a nota uma vez só."
+                  },
+                  {
+                    "id": "api",
+                    "name": "Consulta e pendências",
+                    "icon": "service",
+                    "role": "o que a tela pede",
+                    "text": "Busca notas, marca como lançada e monta o CSV."
+                  }
+                ]
+              },
+              {
+                "title": "Guarda",
+                "blocks": [
+                  {
+                    "id": "archive",
+                    "name": "Arquivo dos XML",
+                    "icon": "storage",
+                    "role": "5 anos",
+                    "text": "Guarda cada XML como chegou, pelo prazo fiscal."
+                  },
+                  {
+                    "id": "data",
+                    "name": "Dados das notas",
+                    "icon": "database",
+                    "role": "para pesquisar",
+                    "text": "Guarda os campos de cada nota e se ela já foi lançada."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "from": "supplier",
+            "to": "inbox",
+            "label": "envia o XML"
+          },
+          {
+            "from": "reader",
+            "to": "inbox",
+            "label": "pega o arquivo"
+          },
+          {
+            "from": "reader",
+            "to": "archive",
+            "label": "guarda o XML"
+          },
+          {
+            "from": "reader",
+            "to": "data",
+            "label": "grava a nota"
+          },
+          {
+            "from": "finance",
+            "to": "screen",
+            "label": "abre"
+          },
+          {
+            "from": "finance",
+            "to": "login",
+            "label": "entra"
+          },
+          {
+            "from": "finance",
+            "to": "api",
+            "label": "busca e marca"
+          },
+          {
+            "from": "api",
+            "to": "login",
+            "label": "confere"
+          },
+          {
+            "from": "api",
+            "to": "data",
+            "label": "consulta"
+          },
+          {
+            "from": "finance",
+            "to": "inbox",
+            "label": "envia à mão"
+          }
+        ]
+      },
+      "technical": {
+        "provider": "aws",
+        "lanes": [
+          {
+            "title": "Quem usa",
+            "blocks": [
+              {
+                "id": "supplier",
+                "name": "Fornecedor",
+                "icon": "person",
+                "role": "e-mail",
+                "external": true,
+                "text": "Manda o XML em anexo para o subdomínio das notas."
+              },
+              {
+                "id": "finance",
+                "name": "Financeiro",
+                "icon": "person",
+                "role": "navegador",
+                "external": true,
+                "text": "Abre a tela, entra e trabalha na lista do que falta lançar."
+              }
+            ]
+          },
+          {
+            "frame": "cloud",
+            "title": "AWS Cloud, sa-east-1",
+            "lanes": [
+              {
+                "title": "Chegada",
+                "blocks": [
+                  {
+                    "id": "ses",
+                    "service": "ses",
+                    "name": "recebimento das notas",
+                    "text": "Recebe o e-mail e grava no bucket. O módulo é escrito pelo time."
+                  },
+                  {
+                    "id": "inbox",
+                    "service": "s3",
+                    "name": "bucket de entrada",
+                    "text": "Guarda e-mails e envios à mão por 90 dias."
+                  },
+                  {
+                    "id": "queue",
+                    "service": "sqs",
+                    "name": "fila de leitura",
+                    "text": "Segura cada arquivo até ser lido. O que falha vai para uma fila de mortas."
+                  }
+                ]
+              },
+              {
+                "title": "Tela e login",
+                "blocks": [
+                  {
+                    "id": "cdn",
+                    "service": "cloudfront",
+                    "name": "distribuição da tela",
+                    "text": "Entrega a tela do financeiro."
+                  },
+                  {
+                    "id": "site",
+                    "service": "s3",
+                    "name": "bucket da tela",
+                    "text": "Guarda os arquivos da tela. É privado."
+                  },
+                  {
+                    "id": "users",
+                    "service": "cognito",
+                    "name": "usuários do financeiro",
+                    "text": "Usuário e senha; emite o token que o balanceador confere."
+                  }
+                ]
+              },
+              {
+                "frame": "vpc",
+                "title": "VPC da plataforma",
+                "lanes": [
+                  {
+                    "title": "Porta",
+                    "blocks": [
+                      {
+                        "id": "alb",
+                        "service": "elb",
+                        "name": "balanceador com login",
+                        "text": "Sub-rede pública. Confere o token do Cognito antes de passar o pedido."
+                      }
+                    ]
+                  },
+                  {
+                    "title": "Sub-rede privada",
+                    "blocks": [
+                      {
+                        "id": "api",
+                        "service": "fargate",
+                        "name": "API do financeiro",
+                        "text": "Busca, marca como lançada e gera o CSV. Uma tarefa, sempre ligada."
+                      },
+                      {
+                        "id": "reader",
+                        "service": "lambda",
+                        "name": "função leitora",
+                        "text": "Registra o arquivo, lê o XML, guarda e grava a nota."
+                      }
+                    ]
+                  },
+                  {
+                    "title": "Dados e rede",
+                    "blocks": [
+                      {
+                        "id": "endpoints",
+                        "service": "privatelink",
+                        "name": "portas para ECR e logs",
+                        "text": "Três endpoints numa zona: a API sobe e registra logs sem internet."
+                      },
+                      {
+                        "id": "db",
+                        "service": "rds",
+                        "name": "PostgreSQL das notas",
+                        "text": "Instância pequena, uma zona. Guarda os campos e o que já foi lançado."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "title": "Arquivo",
+                "blocks": [
+                  {
+                    "id": "archive",
+                    "service": "s3",
+                    "name": "XML por 5 anos",
+                    "text": "Cada XML como chegou, pelo prazo fiscal."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "from": "supplier",
+            "to": "ses",
+            "label": "envia o XML"
+          },
+          {
+            "from": "ses",
+            "to": "inbox",
+            "label": "grava"
+          },
+          {
+            "from": "inbox",
+            "to": "queue",
+            "label": "avisa"
+          },
+          {
+            "from": "reader",
+            "to": "queue",
+            "label": "lê a fila"
+          },
+          {
+            "from": "reader",
+            "to": "inbox",
+            "label": "abre"
+          },
+          {
+            "from": "reader",
+            "to": "archive",
+            "label": "guarda"
+          },
+          {
+            "from": "reader",
+            "to": "db",
+            "label": "grava"
+          },
+          {
+            "from": "finance",
+            "to": "cdn",
+            "label": "abre a tela"
+          },
+          {
+            "from": "cdn",
+            "to": "site",
+            "label": "lê"
+          },
+          {
+            "from": "finance",
+            "to": "users",
+            "label": "entra"
+          },
+          {
+            "from": "finance",
+            "to": "alb",
+            "label": "busca e marca"
+          },
+          {
+            "from": "alb",
+            "to": "users",
+            "label": "confere"
+          },
+          {
+            "from": "alb",
+            "to": "api",
+            "label": "passa"
+          },
+          {
+            "from": "api",
+            "to": "endpoints",
+            "label": "logs"
+          },
+          {
+            "from": "api",
+            "to": "db",
+            "label": "consulta"
+          },
+          {
+            "from": "finance",
+            "to": "inbox",
+            "label": "envia à mão"
+          }
+        ]
+      }
+    },
+    "delivery": {
+      "target": {
+        "name": "Conta da AWS",
+        "text": "sa-east-1, só produção"
+      },
+      "repositories": [
+        {
+          "id": "docs",
+          "name": "central-de-notas",
+          "kind": "principal",
+          "stack": "documentos",
+          "visibility": "private",
+          "text": "Guarda o brief, as specs e os tickets, e aponta para os outros quatro."
+        },
+        {
+          "id": "infra",
+          "name": "central-de-notas-infra",
+          "kind": "infra",
+          "stack": "Terraform",
+          "icon": "terraform",
+          "visibility": "private",
+          "text": "Cria tudo com os módulos da plataforma e escreve o que falta neles, como o recebimento de e-mail.",
+          "settings": [
+            {
+              "name": "No PR",
+              "text": "faz o plan"
+            },
+            {
+              "name": "No merge",
+              "text": "faz o apply"
+            },
+            {
+              "name": "Na AWS",
+              "text": "entra por um papel, sem chave guardada"
+            }
+          ],
+          "creates": [
+            "ses",
+            "inbox",
+            "queue",
+            "cdn",
+            "site",
+            "users",
+            "alb",
+            "reader",
+            "api",
+            "db",
+            "endpoints",
+            "archive"
+          ]
+        },
+        {
+          "id": "api",
+          "name": "central-de-notas-api",
+          "kind": "app",
+          "stack": "Python",
+          "icon": "python",
+          "visibility": "private",
+          "text": "A API de busca, pendências e CSV. É dona das tabelas do banco.",
+          "settings": [
+            {
+              "name": "No PR",
+              "text": "roda os testes"
+            },
+            {
+              "name": "No merge",
+              "text": "publica a imagem e atualiza o serviço"
+            }
+          ],
+          "content": [
+            "api"
+          ]
+        },
+        {
+          "id": "leitor",
+          "name": "central-de-notas-leitor",
+          "kind": "app",
+          "stack": "Python",
+          "icon": "python",
+          "visibility": "private",
+          "text": "A função que abre o e-mail ou o arquivo, lê o XML e grava a nota.",
+          "settings": [
+            {
+              "name": "No PR",
+              "text": "roda os testes"
+            },
+            {
+              "name": "No merge",
+              "text": "publica o pacote zip da função"
+            }
+          ],
+          "content": [
+            "reader"
+          ]
+        },
+        {
+          "id": "web",
+          "name": "central-de-notas-web",
+          "kind": "app",
+          "stack": "React",
+          "icon": "react",
+          "visibility": "private",
+          "text": "A tela do financeiro.",
+          "settings": [
+            {
+              "name": "No PR",
+              "text": "roda os testes"
+            },
+            {
+              "name": "No merge",
+              "text": "publica a tela e limpa o cache"
+            }
+          ],
+          "content": [
+            "site"
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "docs",
+          "to": "infra",
+          "label": "ponteiro"
+        },
+        {
+          "from": "docs",
+          "to": "api",
+          "label": "ponteiro"
+        },
+        {
+          "from": "docs",
+          "to": "leitor",
+          "label": "ponteiro"
+        },
+        {
+          "from": "docs",
+          "to": "web",
+          "label": "ponteiro"
+        },
+        {
+          "from": "infra",
+          "to": "api",
+          "label": "nomes"
+        },
+        {
+          "from": "infra",
+          "to": "leitor",
+          "label": "nomes"
+        },
+        {
+          "from": "infra",
+          "to": "web",
+          "label": "nomes"
+        },
+        {
+          "from": "api",
+          "to": "leitor",
+          "label": "tabelas"
+        },
+        {
+          "from": "infra",
+          "to": "target",
+          "label": "cria"
+        },
+        {
+          "from": "api",
+          "to": "target",
+          "label": "publica"
+        },
+        {
+          "from": "leitor",
+          "to": "target",
+          "label": "publica"
+        },
+        {
+          "from": "web",
+          "to": "target",
+          "label": "publica"
+        }
+      ]
+    }
+  },
+  "cost": {
+    "unit": "US$",
+    "source": "Listas de preço da AWS para sa-east-1, lidas em dezembro de 2026, sem impostos. Conta feita, não medida.",
+    "limit": {
+      "value": 150,
+      "alert": 140,
+      "note": "O aviso chega por e-mail e não trava: a conta segue correndo."
+    },
+    "items": [
+      {
+        "block": "endpoints",
+        "what": "3 endpoints numa zona: ECR (2) e logs",
+        "how": "US$ 0,021 por hora cada um e US$ 0,01 por GB"
+      },
+      {
+        "block": "alb",
+        "what": "balanceador ligado o mês todo, com 2 IPs públicos",
+        "how": "US$ 0,034 por hora, US$ 0,005 por hora por IP e US$ 0,011 por LCU-hora"
+      },
+      {
+        "block": "db",
+        "what": "db.t4g.micro numa zona só, com 20 GB",
+        "how": "US$ 0,034 por hora e US$ 0,219 por GB-mês"
+      },
+      {
+        "block": "api",
+        "what": "1 tarefa de 0,25 vCPU e 0,5 GB, ligada o mês todo",
+        "how": "US$ 0,0696 por vCPU-hora e US$ 0,0076 por GB-hora"
+      },
+      {
+        "block": "ses",
+        "what": "6 mil e-mails de até 256 KB",
+        "how": "US$ 0,10 por mil e-mails e US$ 0,09 por mil blocos de 256 KB"
+      },
+      {
+        "block": "archive",
+        "what": "os XML de 5 anos, perto de 7 GB no quinto ano",
+        "how": "US$ 0,0405 por GB-mês"
+      },
+      {
+        "block": "inbox",
+        "what": "os e-mails dos últimos 90 dias, perto de 4,5 GB",
+        "how": "US$ 0,0405 por GB-mês e US$ 0,007 por mil gravações"
+      },
+      {
+        "block": "site",
+        "what": "os arquivos da tela, poucos MB",
+        "how": "US$ 0,0405 por GB-mês"
+      },
+      {
+        "block": "reader",
+        "what": "perto de 12 mil execuções",
+        "free": "1 milhão de execuções e 400 mil GB-s por mês (não verificado)"
+      },
+      {
+        "block": "queue",
+        "what": "perto de 700 mil pedidos, quase todos da função olhando a fila",
+        "free": "1 milhão de pedidos por mês (não verificado)",
+        "how": "US$ 0,40 por milhão acima do free tier (não verificado)"
+      },
+      {
+        "block": "users",
+        "what": "12 pessoas do financeiro",
+        "free": "10 mil usuários ativos por mês, sem prazo"
+      },
+      {
+        "block": "cdn",
+        "what": "a tela aberta por 12 pessoas",
+        "free": "1 TB de saída e 10 milhões de requisições por mês (não verificado)"
+      },
+      {
+        "id": "logs",
+        "name": "Logs",
+        "sub": "CloudWatch",
+        "icon": "document",
+        "what": "perto de 1 GB de logs por mês",
+        "how": "cerca de US$ 0,90 por GB (não verificado)"
+      },
+      {
+        "id": "secret",
+        "name": "Senha mestra do banco",
+        "sub": "Secrets Manager",
+        "icon": "secret",
+        "what": "1 segredo",
+        "how": "US$ 0,40 por segredo por mês (não verificado)"
+      },
+      {
+        "id": "images",
+        "name": "Imagens da API",
+        "sub": "registro ECR",
+        "icon": "package",
+        "what": "perto de 0,5 GB de imagens",
+        "how": "US$ 0,10 por GB-mês (não verificado)"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "expected",
+        "name": "Uso esperado",
+        "text": "6 mil notas por mês",
+        "note": "Quase toda a conta é o que fica ligado o mês todo. O pico do fechamento não muda o total.",
+        "values": {
+          "alb": 32.92,
+          "api": 15.48,
+          "endpoints": 45.99,
+          "db": 29.2,
+          "ses": 1.14,
+          "inbox": 0.22,
+          "archive": 0.33,
+          "site": 0.001,
+          "logs": 1,
+          "secret": 0.4,
+          "images": 0.05
+        }
+      },
+      {
+        "id": "triple",
+        "name": "Volume triplicado",
+        "text": "18 mil notas por mês",
+        "note": "Três vezes mais notas somam perto de US$ 6: a conta quase não cresce com o uso normal.",
+        "values": {
+          "alb": 33.73,
+          "api": 15.48,
+          "endpoints": 45.99,
+          "db": 29.2,
+          "ses": 3.42,
+          "inbox": 0.67,
+          "archive": 1,
+          "site": 0.001,
+          "logs": 3,
+          "secret": 0.4,
+          "images": 0.05
+        }
+      },
+      {
+        "id": "flood",
+        "name": "Enxurrada barrada",
+        "text": "20 mil e-mails de lixo de 2 MB num dia",
+        "note": "O alarme avisa no mesmo dia e a regra é desligada à mão. Passa do aviso, abaixo do teto.",
+        "values": {
+          "alb": 32.92,
+          "api": 15.48,
+          "endpoints": 45.99,
+          "db": 29.2,
+          "ses": 17.54,
+          "inbox": 1.98,
+          "archive": 0.33,
+          "site": 0.001,
+          "logs": 1.05,
+          "secret": 0.4,
+          "images": 0.05
+        }
+      },
+      {
+        "id": "nolimit",
+        "name": "Enxurrada sem alarme",
+        "text": "200 mil e-mails de lixo de 2 MB no mês",
+        "note": "O SES cobra cada e-mail que chega: sem desligar a regra, a conta passa do dobro do teto.",
+        "without": [
+          "volume"
+        ],
+        "values": {
+          "alb": 32.92,
+          "api": 15.48,
+          "endpoints": 45.99,
+          "db": 29.2,
+          "ses": 165.14,
+          "inbox": 17.82,
+          "archive": 0.33,
+          "queue": 0.02,
+          "site": 0.001,
+          "logs": 1.4,
+          "secret": 0.4,
+          "images": 0.05
+        }
+      }
+    ],
+    "guards": [
+      {
+        "id": "fixed",
+        "name": "Tamanho fixo, sem autoescala",
+        "text": "Uma tarefa e um banco de tamanho fixo: o uso não aumenta a conta deles.",
+        "holds": [
+          "api",
+          "db"
+        ]
+      },
+      {
+        "id": "concurrency",
+        "name": "Teto de execuções da função",
+        "text": "A função leitora roda poucas por vez, e o resto espera na fila.",
+        "holds": [
+          "reader"
+        ]
+      },
+      {
+        "id": "expire",
+        "name": "E-mail bruto some em 90 dias",
+        "text": "O bucket de entrada apaga o que passou de 90 dias.",
+        "holds": [
+          "inbox"
+        ]
+      },
+      {
+        "id": "retention",
+        "name": "Logs guardados por 30 dias",
+        "text": "Os logs antigos são apagados, e o total não acumula.",
+        "holds": [
+          "logs"
+        ]
+      },
+      {
+        "id": "budget",
+        "name": "Aviso de orçamento",
+        "text": "Avisa por e-mail quando a conta passa de US$ 140. Não trava nada.",
+        "holds": []
+      },
+      {
+        "id": "volume",
+        "name": "Alarme de e-mails demais",
+        "text": "Avisa no mesmo dia, e alguém desliga a regra de recebimento.",
+        "holds": [
+          "ses",
+          "inbox"
+        ],
+        "planned": true
+      }
+    ]
+  }
+}

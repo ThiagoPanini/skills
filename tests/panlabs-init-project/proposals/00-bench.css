@@ -1,0 +1,18 @@
+/* ---------- the panel of the proposals that are still open: not part of the kit ---------- */
+.bench { position: fixed; right: 16px; bottom: 16px; z-index: 60; width: 292px; border: 1px solid rgb(255 255 255 / .16); border-radius: 14px; background: rgb(16 17 20 / .94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font: 400 13px/1.3 var(--sans); color: #F7F8F8; box-shadow: 0 18px 50px rgb(0 0 0 / .5); }
+html[data-mode=cover] .bench { bottom: 76px; }
+html.booting .bench { display: none; }
+.bench-h { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; }
+.bench-h b { font-weight: 600; letter-spacing: -.01em; }
+.bench-h span { font: 500 10px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: rgb(247 248 248 / .5); }
+.bench-h i { margin-left: auto; width: 7px; height: 7px; border: solid rgb(247 248 248 / .6); border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); transition: transform .25s ease; }
+.bench.is-shut { width: auto; }
+.bench.is-shut .bench-h i { transform: translateY(2px) rotate(-135deg); }
+.bench.is-shut .bench-b { display: none; }
+.bench-b { display: grid; gap: 13px; padding: 2px 14px 14px; }
+.bench-g p { margin: 0 0 6px; font: 500 10.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: rgb(247 248 248 / .5); }
+.bench-o { display: flex; gap: 3px; padding: 3px; border-radius: 9px; background: rgb(255 255 255 / .06); }
+.bench-o button { flex: 1; padding: 7px 6px; border-radius: 6px; text-align: center; font: 500 12.5px/1.15 var(--sans); letter-spacing: -.005em; color: rgb(247 248 248 / .66); transition: background .2s ease, color .2s ease; }
+.bench-o button:hover { color: #fff; }
+.bench-o button[aria-pressed=true] { background: #F4F5F6; color: #0A0B0D; }
+.bench button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

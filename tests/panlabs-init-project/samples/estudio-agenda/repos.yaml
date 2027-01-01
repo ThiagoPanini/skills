@@ -1,0 +1,14 @@
+# Projeto de teste. Passado à mão para a versão 2 do formato em 2026-12-31.
+# A conta é inventada: o pedido não trouxe, e a versão 2 não aceita marcador.
+version: 2
+owner: estudio-exemplo
+umbrella: estudio-agenda
+# Um repositório só: documentos e código ficam no principal.
+repos:
+  - name: estudio-agenda
+    path: .
+    kind: app
+    stack: typescript
+    visibility: private
+    purpose: O site de agendamento do estúdio, com as telas da aluna e da dona, a API e o lembrete.
+    after: []

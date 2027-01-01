@@ -18,6 +18,10 @@ Só se entrega com o gate verde; a esteira roda o mesmo comando. Cada vermelho d
 - Para criar uma skill, siga `skills/panlabs-skill-builder/SKILL.md`, que tem o molde e conduz do pedido à entrega.
 - O `metadata.version` de uma skill só sobe quando o dono decide.
 
+## Os testes de uma skill
+
+Uma skill pode ter testes em `tests/<nome-da-skill>/`, com um `README.md` que diz como rodá-los. O gate e a esteira não os rodam, e o padrão não exige teste de nenhuma skill: o porquê está no ADR 0007. Ao mudar o código de uma skill que tem testes, rode os que cobrem a mudança e entregue os dois juntos.
+
 ## A entrega
 
 O push para a branch de trabalho, `feature/improving-skills`, é a entrega: a esteira roda o gate, abre o PR e o mergeia por squash na `main`, sem aprovação humana. Vale igual para uma sessão ou para várias ao mesmo tempo.
